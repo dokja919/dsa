@@ -105,7 +105,7 @@ void greedy_algorithm(void)
         printf("max value: %.2f\n", max_value);
     }
 }
-bool fibonacci_bottomup(size_t index, int* value)
+bool fibonacci(size_t index, int* value)
 {
     if (value == NULL) {
         return false;
@@ -126,72 +126,48 @@ bool fibonacci_bottomup(size_t index, int* value)
 
     return true;
 }
-void fibonacci(void)
+bool max_subarray_sum(int array[], size_t n, int* max_sum, size_t* start, size_t* end)
 {
-    size_t index = 5;
-    int value;
-    size_t fibonacci_index = 0;
-
-    switch (fibonacci_index) {
-    case 0: {
-        int* memo = calloc(index, sizeof(*memo));
-        if (memo == NULL) {
-            return;
-        }
-        value = fibonacci_topdown(index, memo);
-
-        printf("%d\n", value);
-        print_array(memo, index);
-        free(memo);
-        break;
-    }
-    case 1:
-        if (fibonacci_bottomup(index, &value)) {
-            printf("%d\n", value);
-        }
-        break;
-    }
-}
-bool max_subarray_sum_bottomup(int array[], size_t n, int* total_max, size_t* total_start, size_t* total_end)
-{
-    if (array == NULL || total_max == NULL || total_start == NULL || total_end == NULL || n == 0) {
+    if (array == NULL || max_sum == NULL || start == NULL || end == NULL || n == 0) {
         return false;
     }
-    int current_max = array[0];
-    size_t current_start = 0;
-
-    *total_max = current_max;
-    *total_start = 0;
-    *total_end = 0;
+    *start = 0;
+    *end = 0;
+    size_t prev_start = 0;
+    *max_sum = array[0];
+    int prev_max_sum = array[0];
 
     for (size_t i = 1; i < n; i++) {
-        if (current_max <= 0) {
-            current_max = array[i];
-            current_start = i;
+        if (prev_max_sum <= 0) {
+            prev_max_sum = array[i];
+            prev_start = i;
         } else {
-            current_max += array[i];
+            prev_max_sum += array[i];
         }
-        if (current_max > *total_max) {
-            *total_max = current_max;
-            *total_start = current_start;
-            *total_end = i;
+        if (prev_max_sum > *max_sum) {
+            *max_sum = prev_max_sum;
+            *start = prev_start;
+            *end = i;
         }
     }
     return true;
-}
-void max_subarray_sum()
-{
 }
 void dynamic_programming(void)
 {
     size_t dp = 0;
 
     switch (dp) {
-    case 0:
-        fibonacci();
+    case 0: {
+        size_t index = 5;
+        int value;
+
+        if (fibonacci(index, &value)) {
+            printf("%d\n", value);
+        }
         break;
+    }
     case 1:
-        max_subarray_sum();
+        // max_subarray_sum();
         break;
     }
 }
