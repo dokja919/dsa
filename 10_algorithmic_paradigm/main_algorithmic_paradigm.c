@@ -126,35 +126,35 @@ bool fibonacci(size_t index, int* value)
 
     return true;
 }
-bool max_subarray_sum(int array[], size_t n, int* max_sum, size_t* start, size_t* end)
+bool max_subarray_sum(int array[], size_t n, int* max_sum, size_t* low, size_t* high)
 {
-    if (array == NULL || max_sum == NULL || start == NULL || end == NULL || n == 0) {
+    if (array == NULL || max_sum == NULL || low == NULL || high == NULL || n == 0) {
         return false;
     }
-    *start = 0;
-    *end = 0;
-    size_t prev_start = 0;
+    *low = 0;
+    *high = 1;
+    size_t prev_low = 0;
     *max_sum = array[0];
     int prev_max_sum = array[0];
 
     for (size_t i = 1; i < n; i++) {
         if (prev_max_sum <= 0) {
             prev_max_sum = array[i];
-            prev_start = i;
+            prev_low = i;
         } else {
             prev_max_sum += array[i];
         }
         if (prev_max_sum > *max_sum) {
             *max_sum = prev_max_sum;
-            *start = prev_start;
-            *end = i;
+            *low = prev_low;
+            *high = i + 1;
         }
     }
     return true;
 }
 void dynamic_programming(void)
 {
-    size_t dp = 0;
+    size_t dp = 1;
 
     switch (dp) {
     case 0: {
@@ -166,9 +166,23 @@ void dynamic_programming(void)
         }
         break;
     }
-    case 1:
-        // max_subarray_sum();
+    case 1: {
+        int array[] = { -2, 1, -3, 4, -1, 2, 1, -5, 4 };
+        size_t n = sizeof(array) / sizeof(array[0]);
+        int max_sum;
+        size_t low;
+        size_t high;
+
+        if (max_subarray_sum(array, n, &max_sum, &low, &high)) {
+            printf("max subarray sum: %d\n", max_sum);
+            printf("subarray: ");
+            for (size_t i = low; i < high; i++) {
+                printf("%d ", array[i]);
+            }
+            printf("\n");
+        }
         break;
+    }
     }
 }
 void backtracking(void)
