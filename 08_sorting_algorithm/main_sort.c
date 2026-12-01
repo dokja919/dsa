@@ -67,46 +67,51 @@ void insertion_sort(int array[], size_t n)
     }
 }
 // Merge sort
-void merge(int array[], size_t low, size_t mid, size_t high)
+void merge(int array[], int buffer[], size_t low, size_t mid, size_t high)
 {
-    size_t size = high - low;
-
-    int* buffer = malloc(size * sizeof(*buffer));
-    if (buffer == NULL) {
-        return;
-    }
-    size_t index = 0;
     size_t i = low;
     size_t j = mid;
+    size_t k = low;
 
     while (i < mid && j < high) {
         if (array[i] <= array[j]) {
-            buffer[index++] = array[i++];
+            buffer[k++] = array[i++];
         } else {
-            buffer[index++] = array[j++];
+            buffer[k++] = array[j++];
         }
     }
     while (i < mid) {
-        buffer[index++] = array[i++];
+        buffer[k++] = array[i++];
     }
     while (j < high) {
-        buffer[index++] = array[j++];
+        buffer[k++] = array[j++];
     }
-    for (size_t i = 0; i < size; i++) {
-        array[low + i] = buffer[i];
+    for (size_t i = low; i < high; i++) {
+        array[i] = buffer[i];
     }
-    free(buffer);
 }
-void merge_sort(int array[], size_t low, size_t high)
+void merge_sort_recursive(int array[], int buffer[], size_t low, size_t high)
 {
-    if (array == NULL || high - low <= 1) {
+    if (high - low <= 1) {
         return;
     }
-    size_t mid = (low + high) / 2;
+    size_t mid = low + (high - low) / 2;
 
-    merge_sort(array, low, mid);
-    merge_sort(array, mid, high);
-    merge(array, low, mid, high);
+    merge_sort_recursive(array, buffer, low, mid);
+    merge_sort_recursive(array, buffer, mid, high);
+    merge(array, buffer, low, mid, high);
+}
+void merge_sort(int array[], size_t n)
+{
+    if (array == NULL || n <= 1) {
+        return;
+    }
+    int* buffer = malloc(n * sizeof(*buffer));
+    if (buffer == NULL) {
+        return;
+    }
+    merge_sort_recursive(array, buffer, 0, n);
+    free(buffer);
 }
 // Quick sort
 size_t partition(int array[], size_t low, size_t high)
@@ -179,7 +184,7 @@ void heap_sort(int array[], size_t n)
     }
 }
 // Counting sort
-bool get_highest(int array[], size_t n, size_t* highest)
+bool get_highest(int array[], size_t n, int* highest)
 {
     if (highest == NULL) {
         return false;
@@ -261,7 +266,7 @@ void radix_sort(int array[], size_t n)
     if (array == NULL || n <= 1) {
         return;
     }
-    size_t max_value;
+    int max_value;
     if (!get_highest(array, n, &max_value)) {
         return;
     }
@@ -296,7 +301,7 @@ void bucket_sort(int array[], size_t n)
     if (array == NULL || n <= 1) {
         return;
     }
-    size_t max_value;
+    int max_value;
     if (!get_highest(array, n, &max_value)) {
         return;
     }
@@ -349,7 +354,7 @@ int main()
     // int values[] = {3, 3};
     size_t n = sizeof(values) / sizeof(*values);
 
-    size_t sort_number = 4;
+    size_t sort_number = 3;
 
     switch (sort_number) {
     case 0:
@@ -362,7 +367,7 @@ int main()
         insertion_sort(values, n);
         break;
     case 3:
-        merge_sort(values, 0, n);
+        merge_sort(values, n);
         break;
     case 4:
         quick_sort(values, 0, n);
