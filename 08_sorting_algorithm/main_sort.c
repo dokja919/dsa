@@ -179,26 +179,17 @@ void heap_sort(int array[], size_t n)
     }
 }
 // Counting sort
-bool get_nonnegative_max(int array[], size_t n, size_t* max_value)
+bool get_highest(int array[], size_t n, size_t* highest)
 {
-    if (array == NULL || n == 0 || max_value == NULL) {
+    if (highest == NULL) {
         return false;
     }
-
-    int temp = 0;
-
+    *highest = array[0];
     for (size_t i = 0; i < n; i++) {
-        if (array[i] < 0) {
-            return false;
-        }
-        int value = array[i];
-
-        if (value > temp) {
-            temp = value;
+        if (array[i] > *highest) {
+            *highest = array[i];
         }
     }
-
-    *max_value = (size_t)temp;
     return true;
 }
 void counting_sort(int array[], size_t n)
@@ -206,40 +197,34 @@ void counting_sort(int array[], size_t n)
     if (array == NULL || n <= 1) {
         return;
     }
-
-    size_t max_value;
-    if (!get_nonnegative_max(array, n, &max_value)) {
+    int highest;
+    if (get_highest(array, n, &highest) == false) {
         return;
     }
+    size_t range = (size_t)highest + 1;
 
-    size_t* counts = calloc(max_value + 1, sizeof(*counts));
+    size_t* counts = calloc(range, sizeof(*counts));
     int* output = malloc(n * sizeof(*output));
     if (counts == NULL || output == NULL) {
         free(counts);
         free(output);
         return;
     }
-
     for (size_t i = 0; i < n; i++) {
-        size_t value = (size_t)array[i];
-        counts[value]++;
+        counts[array[i]]++;
     }
-
-    for (size_t value = 1; value <= max_value; value++) {
-        counts[value] += counts[value - 1];
+    for (size_t i = 1; i < range; i++) {
+        counts[i] += counts[i - 1];
     }
-
-    for (size_t i = n; i > 0; i--) {
-        int value = array[i - 1];
-        size_t counts_index = (size_t)value;
-
-        size_t index = --counts[counts_index];
+    for (size_t i = n; i > 0;) {
+        i--;
+        int value = array[i];
+        size_t index = --counts[value];
         output[index] = value;
     }
     for (size_t i = 0; i < n; i++) {
         array[i] = output[i];
     }
-
     free(counts);
     free(output);
 }
@@ -252,16 +237,13 @@ void counting_pass(int array[], size_t n, size_t place_value)
     if (output == NULL) {
         return;
     }
-
     for (size_t i = 0; i < n; i++) {
         size_t digit = ((size_t)array[i] / place_value) % 10;
         counts[digit]++;
     }
-
     for (size_t digit = 1; digit <= 9; digit++) {
         counts[digit] += counts[digit - 1];
     }
-
     for (size_t i = n; i > 0; i--) {
         int value = array[i - 1];
         size_t digit = ((size_t)value / place_value) % 10;
@@ -272,7 +254,6 @@ void counting_pass(int array[], size_t n, size_t place_value)
     for (size_t i = 0; i < n; i++) {
         array[i] = output[i];
     }
-
     free(output);
 }
 void radix_sort(int array[], size_t n)
@@ -281,10 +262,9 @@ void radix_sort(int array[], size_t n)
         return;
     }
     size_t max_value;
-    if (!get_nonnegative_max(array, n, &max_value)) {
+    if (!get_highest(array, n, &max_value)) {
         return;
     }
-
     for (size_t place_value = 1; max_value / place_value > 0; place_value *= 10) {
         counting_pass(array, n, place_value);
     }
@@ -317,7 +297,7 @@ void bucket_sort(int array[], size_t n)
         return;
     }
     size_t max_value;
-    if (!get_nonnegative_max(array, n, &max_value)) {
+    if (!get_highest(array, n, &max_value)) {
         return;
     }
     if (max_value == 0) {
@@ -343,7 +323,6 @@ void bucket_sort(int array[], size_t n)
     for (size_t i = 0; i < n; i++) {
         insertion_sort(buckets[i].data, buckets[i].size);
     }
-
     size_t index = 0;
 
     for (size_t i = 0; i < n; i++) {
@@ -354,7 +333,6 @@ void bucket_sort(int array[], size_t n)
         }
         free(buckets[i].data);
     }
-
     free(buckets);
 }
 
