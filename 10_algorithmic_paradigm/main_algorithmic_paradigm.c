@@ -152,24 +152,27 @@ bool max_subarray_sum(int array[], size_t n, int* max_sum, size_t* low, size_t* 
     }
     return true;
 }
-size_t matrix_chain_order(size_t array[], size_t i, size_t j)
+size_t matrix_chain_order(size_t array[], size_t i, size_t j, size_t** memo)
 {
     if (i == j) {
         return 0;
     }
-    size_t min_cost = 0 - 1; // SIZE_MAX
+    if (memo[i][j] != 0) {
+        return memo[i][j];
+    }
+    memo[i][j] = SIZE_MAX;
 
     for (size_t k = i; k < j; k++) {
-        size_t left = matrix_chain_order(array, i, k);
-        size_t right = matrix_chain_order(array, k + 1, j);
+        size_t left = matrix_chain_order(array, i, k, memo);
+        size_t right = matrix_chain_order(array, k + 1, j, memo);
 
         size_t cost = left + right + array[i - 1] * array[k] * array[j];
 
-        if (cost < min_cost) {
-            min_cost = cost;
+        if (cost < memo[i][j]) {
+            memo[i][j] = cost;
         }
     }
-    return min_cost;
+    return memo[i][j];
 }
 void dynamic_programming(void)
 {
@@ -206,7 +209,28 @@ void dynamic_programming(void)
         size_t array[] = { 10, 20, 30, 40 };
         size_t n = sizeof(array) / sizeof(array[0]) - 1;
 
-        printf("Recursive: %zu\n", matrix_chain_order(array, 1, n));
+        size_t** memo = calloc(n + 1, sizeof(*memo));
+        if (memo == NULL) {
+            return;
+        }
+        for (size_t i = 0; i <= n; i++) {
+            memo[i] = calloc(n + 1, sizeof(**memo));
+
+            if (memo[i] == NULL) {
+
+                for (size_t j = 0; j < i; j++) {
+                    free(memo[j]);
+                }
+                free(memo);
+                return;
+            }
+        }
+        printf("Recursive: %zu\n", matrix_chain_order(array, 1, n, memo));
+
+        for (size_t i = 0; i <= n; i++) {
+            free(memo[i]);
+        }
+        free(memo);
     }
     }
 }
