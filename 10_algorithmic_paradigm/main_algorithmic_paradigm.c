@@ -152,9 +152,28 @@ bool max_subarray_sum(int array[], size_t n, int* max_sum, size_t* low, size_t* 
     }
     return true;
 }
+size_t matrix_chain_order(size_t array[], size_t i, size_t j)
+{
+    if (i == j) {
+        return 0;
+    }
+    size_t min_cost = 0 - 1; // SIZE_MAX
+
+    for (size_t k = i; k < j; k++) {
+        size_t left = matrix_chain_order(array, i, k);
+        size_t right = matrix_chain_order(array, k + 1, j);
+
+        size_t cost = left + right + array[i - 1] * array[k] * array[j];
+
+        if (cost < min_cost) {
+            min_cost = cost;
+        }
+    }
+    return min_cost;
+}
 void dynamic_programming(void)
 {
-    size_t dp = 1;
+    size_t dp = 2;
 
     switch (dp) {
     case 0: {
@@ -182,6 +201,12 @@ void dynamic_programming(void)
             printf("\n");
         }
         break;
+    }
+    case 2: {
+        size_t array[] = { 10, 20, 30, 40 };
+        size_t n = sizeof(array) / sizeof(array[0]) - 1;
+
+        printf("Recursive: %zu\n", matrix_chain_order(array, 1, n));
     }
     }
 }
