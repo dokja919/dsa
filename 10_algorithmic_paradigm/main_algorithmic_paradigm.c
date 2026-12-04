@@ -152,53 +152,6 @@ bool max_subarray_sum(int array[], size_t n, int* max_sum, size_t* low, size_t* 
     }
     return true;
 }
-// bool matrix_chain_order(size_t dims[], size_t n, size_t* min_cost, size_t* splits[])
-//{
-//     if (dims == NULL || min_cost == NULL || splits == NULL || n == 0) {
-//         return false;
-//     }
-//     size_t** costs = calloc(n, sizeof(*costs));
-//     if (costs == NULL) {
-//         return false;
-//     }
-//     for (size_t i = 0; i < n; i++) {
-//         costs[i] = calloc(n, sizeof(**costs));
-//
-//         if (costs[i] == NULL) {
-//
-//             for (size_t j = 0; j < i; j++) {
-//                 free(costs[j]);
-//             }
-//             free(costs);
-//             return false;
-//         }
-//     }
-//     for (size_t length = 2; length <= n; length++) {
-//         for (size_t i = 0; i < n - length + 1; i++) {
-//             size_t j = i + length - 1;
-//             costs[i][j] = SIZE_MAX;
-//
-//             for (size_t k = i; k < j; k++) {
-//                 size_t left = costs[i][k];
-//                 size_t right = costs[k + 1][j];
-//                 size_t cost = left + right + dims[i] * dims[k + 1] * dims[j + 1];
-//
-//                 if (cost < costs[i][j]) {
-//                     costs[i][j] = cost;
-//                     splits[i][j] = k;
-//                 }
-//             }
-//         }
-//     }
-//     *min_cost = costs[0][n - 1];
-//
-//     for (size_t i = 0; i < n; i++) {
-//         free(costs[i]);
-//     }
-//     free(costs);
-//
-//     return true;
-// }
 bool matrix_chain_order(size_t dims[], size_t n, size_t* min_cost, size_t* splits[])
 {
     if (dims == NULL || min_cost == NULL || splits == NULL || n == 0) {
@@ -292,7 +245,7 @@ void dynamic_programming(void)
         break;
     }
     case 2: {
-        size_t dims[] = { 5, 2, 4, 3 };
+        size_t dims[] = { 10, 20, 30, 40, 50 };
         size_t min_cost;
         size_t n = sizeof(dims) / sizeof(dims[0]) - 1;
 
@@ -314,9 +267,6 @@ void dynamic_programming(void)
         }
         if (matrix_chain_order(dims, n, &min_cost, splits)) {
             printf("min cost: %zu\n", min_cost);
-
-            printf("optimal parenthesization: ");
-
             print_matrix_optimal(splits, 0, n - 1);
         }
         for (size_t i = 0; i < n; i++) {
