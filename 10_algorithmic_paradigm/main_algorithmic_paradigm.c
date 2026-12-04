@@ -157,12 +157,12 @@ bool matrix_chain_order(size_t dims[], size_t n, size_t* min_cost, size_t* split
     if (dims == NULL || min_cost == NULL || splits == NULL || n == 0) {
         return false;
     }
-    size_t** costs = calloc(n + 1, sizeof(*costs));
+    size_t** costs = calloc(n, sizeof(*costs));
     if (costs == NULL) {
         return false;
     }
-    for (size_t i = 0; i < n + 1; i++) {
-        costs[i] = calloc(n + 1, sizeof(**costs));
+    for (size_t i = 0; i < n; i++) {
+        costs[i] = calloc(n, sizeof(**costs));
 
         if (costs[i] == NULL) {
 
@@ -174,15 +174,14 @@ bool matrix_chain_order(size_t dims[], size_t n, size_t* min_cost, size_t* split
         }
     }
     for (size_t length = 2; length <= n; length++) {
-        for (size_t i = 1; i <= n - length + 1; i++) {
+        for (size_t i = 0; i < n - length + 1; i++) {
             size_t j = i + length - 1;
             costs[i][j] = SIZE_MAX;
-            size_t cost;
 
             for (size_t k = i; k < j; k++) {
                 size_t left = costs[i][k];
                 size_t right = costs[k + 1][j];
-                cost = left + right + dims[i - 1] * dims[k] * dims[j];
+                size_t cost = left + right + dims[i] * dims[k + 1] * dims[j + 1];
 
                 if (cost < costs[i][j]) {
                     costs[i][j] = cost;
@@ -191,9 +190,9 @@ bool matrix_chain_order(size_t dims[], size_t n, size_t* min_cost, size_t* split
             }
         }
     }
-    *min_cost = costs[1][n];
+    *min_cost = costs[0][n - 1];
 
-    for (size_t i = 0; i < n + 1; i++) {
+    for (size_t i = 0; i < n; i++) {
         free(costs[i]);
     }
     free(costs);
@@ -206,17 +205,12 @@ void print_optimal_parenthesization(size_t* splits[], size_t i, size_t j)
         printf("A%zu", i);
         return;
     }
-
     size_t k = splits[i][j];
 
     printf("(");
-
     print_optimal_parenthesization(splits, i, k);
-
     printf(" * ");
-
     print_optimal_parenthesization(splits, k + 1, j);
-
     printf(")");
 }
 // void matrix_chain_order(const int p[], int n,
@@ -270,16 +264,16 @@ void dynamic_programming(void)
         break;
     }
     case 2: {
-        size_t dims[] = { 10, 20, 30, 40 };
+        size_t dims[] = { 5, 2, 4, 3 };
         size_t min_cost;
         size_t n = sizeof(dims) / sizeof(dims[0]) - 1;
 
-        size_t** splits = calloc(n + 1, sizeof(*splits));
+        size_t** splits = calloc(n, sizeof(*splits));
         if (splits == NULL) {
             return;
         }
-        for (size_t i = 0; i < n + 1; i++) {
-            splits[i] = calloc(n + 1, sizeof(**splits));
+        for (size_t i = 0; i < n; i++) {
+            splits[i] = calloc(n, sizeof(**splits));
 
             if (splits[i] == NULL) {
 
@@ -295,9 +289,9 @@ void dynamic_programming(void)
 
             printf("optimal parenthesization: ");
 
-            print_optimal_parenthesization(splits, 1, n);
+            print_optimal_parenthesization(splits, 0, n - 1);
         }
-        for (size_t i = 0; i < n + 1; i++) {
+        for (size_t i = 0; i < n; i++) {
             free(splits[i]);
         }
         free(splits);
