@@ -158,7 +158,7 @@ bool matrix_chain_order(size_t dims[], size_t n, size_t* min_cost, size_t* split
     if (dims == NULL || min_cost == NULL || splits == NULL || n == 0) {
         return false;
     }
-    size_t** costs = calloc(n, sizeof(*costs));
+    size_t** costs = malloc(n * sizeof(*costs));
     if (costs == NULL) {
         return false;
     }
@@ -214,30 +214,37 @@ void print_matrix_optimal(size_t* splits[], size_t i, size_t j)
     print_matrix_optimal(splits, k + 1, j);
     printf(")");
 }
-size_t l_c_s_recursion(char x[], char y[], size_t m, size_t n, size_t** dp)
+size_t l_c_s_recursion(char x[], char y[], size_t m, size_t n, size_t* dp[])
 {
     if (m == 0 || n == 0) {
         return 0;
     }
-
-    if (x[m - 1] == y[n - 1]) {
-        return 1 + l_c_s_recursion(x, y, m - 1, n - 1, dp);
-    } else {
-        return max(l_c_s_recursion(x, y, m, n - 1, dp),
-                   l_c_s_recursion(x, y, m - 1, n, dp));
+    if (dp[m - 1][n - 1] != SIZE_MAX) {
+        return dp[m - 1][n - 1];
     }
+    if (x[m - 1] == y[n - 1]) {
+        dp[m - 1][n - 1] = 1 + l_c_s_recursion(x, y, m - 1, n - 1, dp);
+    } else {
+        dp[m - 1][n - 1] = max(l_c_s_recursion(x, y, m - 1, n, dp),
+                               l_c_s_recursion(x, y, m, n - 1, dp));
+    }
+    return dp[m - 1][n - 1];
 }
 bool l_c_s(char x[], char y[], size_t m, size_t n, size_t* length)
 {
-    if (x == NULL || y == NULL || m == 0 || n == 0) {
+    if (x == NULL || y == NULL || length == NULL) {
         return false;
     }
-    size_t** dp = calloc(m, sizeof(*dp));
+    *length = 0;
+    if (m == 0 || n == 0) {
+        return true;
+    }
+    size_t** dp = malloc(m * sizeof(*dp));
     if (dp == NULL) {
         return false;
     }
     for (size_t i = 0; i < m; i++) {
-        dp[i] = calloc(n, sizeof(**dp));
+        dp[i] = malloc(n * sizeof(**dp));
 
         if (dp[i] == NULL) {
 
@@ -247,10 +254,13 @@ bool l_c_s(char x[], char y[], size_t m, size_t n, size_t* length)
             free(dp);
             return false;
         }
+        for (size_t j = 0; j < n; j++) {
+            dp[i][j] = SIZE_MAX;
+        }
     }
     *length = l_c_s_recursion(x, y, m, n, dp);
 
-    for (size_t i = 0; i < n; i++) {
+    for (size_t i = 0; i < m; i++) {
         free(dp[i]);
     }
     free(dp);
@@ -324,8 +334,11 @@ void dynamic_programming(void)
         size_t m = strlen(x);
         char y[] = "GXTXAYB";
         size_t n = strlen(y);
+        size_t length;
 
-        printf("Length of LCS is %zu\n", l_c_s_recursion(x, y, m, n));
+        if (l_c_s(x, y, m, n, &length)) {
+            printf("Length of LCS is %zu\n", length);
+        }
         break;
     }
     }
