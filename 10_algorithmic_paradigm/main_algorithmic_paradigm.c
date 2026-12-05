@@ -16,9 +16,9 @@ void print_array(int array[], size_t n)
     }
     printf("\n");
 }
-bool binary_search(int array[], size_t n, int key, size_t* index)
+bool binary_search(int array[], size_t n, int key, size_t* index_out)
 {
-    if (array == NULL || index == NULL) {
+    if (array == NULL || index_out == NULL) {
         return false;
     }
     size_t low = 0;
@@ -28,7 +28,7 @@ bool binary_search(int array[], size_t n, int key, size_t* index)
         size_t mid = low + (high - low) / 2;
 
         if (array[mid] == key) {
-            *index = mid;
+            *index_out = mid;
             return true;
         }
         if (key < array[mid]) {
@@ -57,12 +57,12 @@ typedef struct {
     double ratio;
 } Item;
 
-bool fractional_knapsack(Item items[], size_t n, double capacity, double* max_value)
+bool fractional_knapsack(Item items[], size_t n, double capacity, double* max_value_out)
 {
-    if (items == NULL || capacity < 0.0 || max_value == NULL) {
+    if (items == NULL || capacity < 0.0 || max_value_out == NULL) {
         return false;
     }
-    *max_value = 0.0;
+    *max_value_out = 0.0;
 
     for (size_t i = 0; i < n; i++) {
         if (items[i].weight <= 0.0 || items[i].value < 0.0) {
@@ -86,7 +86,7 @@ bool fractional_knapsack(Item items[], size_t n, double capacity, double* max_va
                                     : capacity / items[i].weight;
         double obtained_value = items[i].value * fraction;
 
-        *max_value += obtained_value;
+        *max_value_out += obtained_value;
         capacity -= items[i].weight * fraction;
 
         printf("item %d: value = %.2f, selected = %.2f%%, obtained value = %.2f\n",
@@ -111,13 +111,13 @@ void greedy_algorithm(void)
         printf("max value: %.2f\n", max_value);
     }
 }
-bool fibonacci(size_t index, int* value)
+bool fibonacci(size_t index, int* value_out)
 {
-    if (value == NULL) {
+    if (value_out == NULL) {
         return false;
     }
     if (index == 0) {
-        *value = 0;
+        *value_out = 0;
         return true;
     }
     int prev = 1;
@@ -128,19 +128,19 @@ bool fibonacci(size_t index, int* value)
         prev = current;
         current = next;
     }
-    *value = current;
+    *value_out = current;
 
     return true;
 }
-bool max_subarray_sum(int array[], size_t n, int* max_sum, size_t* low, size_t* high)
+bool max_subarray_sum(int array[], size_t n, int* max_sum_out, size_t* low_out, size_t* high_out)
 {
-    if (array == NULL || max_sum == NULL || low == NULL || high == NULL || n == 0) {
+    if (array == NULL || max_sum_out == NULL || low_out == NULL || high_out == NULL || n == 0) {
         return false;
     }
-    *low = 0;
-    *high = 1;
+    *low_out = 0;
+    *high_out = 1;
     size_t prev_low = 0;
-    *max_sum = array[0];
+    *max_sum_out = array[0];
     int prev_max_sum = array[0];
 
     for (size_t i = 1; i < n; i++) {
@@ -150,44 +150,49 @@ bool max_subarray_sum(int array[], size_t n, int* max_sum, size_t* low, size_t* 
         } else {
             prev_max_sum += array[i];
         }
-        if (prev_max_sum > *max_sum) {
-            *max_sum = prev_max_sum;
-            *low = prev_low;
-            *high = i + 1;
+        if (prev_max_sum > *max_sum_out) {
+            *max_sum_out = prev_max_sum;
+            *low_out = prev_low;
+            *high_out = i + 1;
         }
     }
     return true;
 }
-bool create_table(size_t m, size_t n, int initial, size_t** table[])
+bool create_table(size_t m, size_t n, size_t initial, size_t** table_out[])
 {
+    if (table_out == NULL) {
+        return false;
+    }
+    if (m == 0 || n == 0) {
+        return false;
+    }
+    *table_out = NULL;
+    size_t** table = malloc(m * sizeof(*table));
     if (table == NULL) {
         return false;
     }
-    *table = malloc(m * sizeof(*table));
-    if (*table == NULL) {
-        return false;
-    }
     for (size_t i = 0; i < m; i++) {
-        (*table)[i] = malloc(n * sizeof(*(*table)[i]));
+        table[i] = malloc(n * sizeof(*table[i]));
 
-        if ((*table)[i] == NULL) {
+        if (table[i] == NULL) {
 
             for (size_t j = 0; j < i; j++) {
-                free((*table)[j]);
+                free(table[j]);
             }
-            free(*table);
-            *table = NULL;
+            free(table);
             return false;
         }
         for (size_t j = 0; j < n; j++) {
-            (*table)[i][j] = initial;
+            table[i][j] = initial;
         }
     }
+    *table_out = table;
+
     return true;
 }
-bool matrix_chain_order(size_t dims[], size_t n, size_t* min_cost, size_t* splits[])
+bool matrix_chain_order(size_t dims[], size_t n, size_t* min_cost_out, size_t* splits[])
 {
-    if (dims == NULL || min_cost == NULL || splits == NULL || n == 0) {
+    if (dims == NULL || min_cost_out == NULL || splits == NULL || n == 0) {
         return false;
     }
     size_t** costs = NULL;
@@ -211,7 +216,7 @@ bool matrix_chain_order(size_t dims[], size_t n, size_t* min_cost, size_t* split
             }
         }
     }
-    *min_cost = costs[0][n - 1];
+    *min_cost_out = costs[0][n - 1];
 
     for (size_t i = 0; i < n; i++) {
         free(costs[i]);
@@ -234,38 +239,33 @@ void print_matrix_optimal(size_t* splits[], size_t i, size_t j)
     print_matrix_optimal(splits, k + 1, j);
     printf(")");
 }
-size_t l_c_s_recursion(char x[], char y[], size_t m, size_t n, size_t* dp[])
+bool l_c_s(char x[], char y[], size_t* length_out)
 {
-    if (m == 0 || n == 0) {
-        return 0;
-    }
-    if (dp[m - 1][n - 1] != SIZE_MAX) {
-        return dp[m - 1][n - 1];
-    }
-    if (x[m - 1] == y[n - 1]) {
-        dp[m - 1][n - 1] = 1 + l_c_s_recursion(x, y, m - 1, n - 1, dp);
-    } else {
-        dp[m - 1][n - 1] = max_size(l_c_s_recursion(x, y, m - 1, n, dp),
-                                    l_c_s_recursion(x, y, m, n - 1, dp));
-    }
-    return dp[m - 1][n - 1];
-}
-bool l_c_s(char x[], char y[], size_t m, size_t n, size_t* length)
-{
-    if (x == NULL || y == NULL || length == NULL) {
+    if (x == NULL || y == NULL || length_out == NULL) {
         return false;
     }
-    *length = 0;
+    *length_out = 0;
+    size_t m = strlen(x);
+    size_t n = strlen(y);
     if (m == 0 || n == 0) {
         return true;
     }
     size_t** dp = NULL;
-    if (create_table(m, n, SIZE_MAX, &dp) == false) {
+    if (create_table(m + 1, n + 1, 0, &dp) == false) {
         return false;
     }
-    *length = l_c_s_recursion(x, y, m, n, dp);
+    for (size_t i = 1; i < m + 1; i++) {
+        for (size_t j = 1; j < n + 1; j++) {
+            if (x[i - 1] == y[j - 1]) {
+                dp[i][j] = dp[i - 1][j - 1] + 1;
+            } else {
+                dp[i][j] = max_size(dp[i][j - 1], dp[i - 1][j]);
+            }
+        }
+    }
+    *length_out = dp[m][n];
 
-    for (size_t i = 0; i < m; i++) {
+    for (size_t i = 0; i < m + 1; i++) {
         free(dp[i]);
     }
     free(dp);
@@ -323,13 +323,11 @@ void dynamic_programming(void)
         break;
     }
     case 3: {
-        char x[] = "AGGTAB";
-        size_t m = strlen(x);
-        char y[] = "GXTXAYB";
-        size_t n = strlen(y);
+        char x[] = "abc";
+        char y[] = "bacde";
         size_t length;
 
-        if (l_c_s(x, y, m, n, &length)) {
+        if (l_c_s(x, y, &length)) {
             printf("Length of LCS is %zu\n", length);
         }
         break;
