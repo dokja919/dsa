@@ -2,6 +2,7 @@
 #include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 void print_array(int array[], size_t n)
 {
@@ -213,9 +214,52 @@ void print_matrix_optimal(size_t* splits[], size_t i, size_t j)
     print_matrix_optimal(splits, k + 1, j);
     printf(")");
 }
+size_t l_c_s_recursion(char x[], char y[], size_t m, size_t n, size_t** dp)
+{
+    if (m == 0 || n == 0) {
+        return 0;
+    }
+
+    if (x[m - 1] == y[n - 1]) {
+        return 1 + l_c_s_recursion(x, y, m - 1, n - 1, dp);
+    } else {
+        return max(l_c_s_recursion(x, y, m, n - 1, dp),
+                   l_c_s_recursion(x, y, m - 1, n, dp));
+    }
+}
+bool l_c_s(char x[], char y[], size_t m, size_t n, size_t* length)
+{
+    if (x == NULL || y == NULL || m == 0 || n == 0) {
+        return false;
+    }
+    size_t** dp = calloc(m, sizeof(*dp));
+    if (dp == NULL) {
+        return false;
+    }
+    for (size_t i = 0; i < m; i++) {
+        dp[i] = calloc(n, sizeof(**dp));
+
+        if (dp[i] == NULL) {
+
+            for (size_t j = 0; j < i; j++) {
+                free(dp[j]);
+            }
+            free(dp);
+            return false;
+        }
+    }
+    *length = l_c_s_recursion(x, y, m, n, dp);
+
+    for (size_t i = 0; i < n; i++) {
+        free(dp[i]);
+    }
+    free(dp);
+
+    return true;
+}
 void dynamic_programming(void)
 {
-    size_t dp = 2;
+    size_t dp = 3;
 
     switch (dp) {
     case 0: {
@@ -273,6 +317,15 @@ void dynamic_programming(void)
             free(splits[i]);
         }
         free(splits);
+        break;
+    }
+    case 3: {
+        char x[] = "AGGTAB";
+        size_t m = strlen(x);
+        char y[] = "GXTXAYB";
+        size_t n = strlen(y);
+
+        printf("Length of LCS is %zu\n", l_c_s_recursion(x, y, m, n));
         break;
     }
     }
