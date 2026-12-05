@@ -1,9 +1,14 @@
 #include <stdbool.h>
 #include <stddef.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
+size_t max_size(size_t a, size_t b)
+{
+    return (a > b) ? a : b;
+}
 void print_array(int array[], size_t n)
 {
     for (size_t i = 0; i < n; i++) {
@@ -153,26 +158,41 @@ bool max_subarray_sum(int array[], size_t n, int* max_sum, size_t* low, size_t* 
     }
     return true;
 }
+bool create_table(size_t m, size_t n, int initial, size_t** table[])
+{
+    if (table == NULL) {
+        return false;
+    }
+    *table = malloc(m * sizeof(*table));
+    if (*table == NULL) {
+        return false;
+    }
+    for (size_t i = 0; i < m; i++) {
+        (*table)[i] = malloc(n * sizeof(*(*table)[i]));
+
+        if ((*table)[i] == NULL) {
+
+            for (size_t j = 0; j < i; j++) {
+                free((*table)[j]);
+            }
+            free(*table);
+            *table = NULL;
+            return false;
+        }
+        for (size_t j = 0; j < n; j++) {
+            (*table)[i][j] = initial;
+        }
+    }
+    return true;
+}
 bool matrix_chain_order(size_t dims[], size_t n, size_t* min_cost, size_t* splits[])
 {
     if (dims == NULL || min_cost == NULL || splits == NULL || n == 0) {
         return false;
     }
-    size_t** costs = malloc(n * sizeof(*costs));
-    if (costs == NULL) {
+    size_t** costs = NULL;
+    if (create_table(n, n, 0, &costs) == false) {
         return false;
-    }
-    for (size_t i = 0; i < n; i++) {
-        costs[i] = calloc(n, sizeof(**costs));
-
-        if (costs[i] == NULL) {
-
-            for (size_t j = 0; j < i; j++) {
-                free(costs[j]);
-            }
-            free(costs);
-            return false;
-        }
     }
     for (size_t length = 2; length <= n; length++) {
         for (size_t i = 0; i < n - length + 1; i++) {
@@ -225,8 +245,8 @@ size_t l_c_s_recursion(char x[], char y[], size_t m, size_t n, size_t* dp[])
     if (x[m - 1] == y[n - 1]) {
         dp[m - 1][n - 1] = 1 + l_c_s_recursion(x, y, m - 1, n - 1, dp);
     } else {
-        dp[m - 1][n - 1] = max(l_c_s_recursion(x, y, m - 1, n, dp),
-                               l_c_s_recursion(x, y, m, n - 1, dp));
+        dp[m - 1][n - 1] = max_size(l_c_s_recursion(x, y, m - 1, n, dp),
+                                    l_c_s_recursion(x, y, m, n - 1, dp));
     }
     return dp[m - 1][n - 1];
 }
@@ -239,24 +259,9 @@ bool l_c_s(char x[], char y[], size_t m, size_t n, size_t* length)
     if (m == 0 || n == 0) {
         return true;
     }
-    size_t** dp = malloc(m * sizeof(*dp));
-    if (dp == NULL) {
+    size_t** dp = NULL;
+    if (create_table(m, n, SIZE_MAX, &dp) == false) {
         return false;
-    }
-    for (size_t i = 0; i < m; i++) {
-        dp[i] = malloc(n * sizeof(**dp));
-
-        if (dp[i] == NULL) {
-
-            for (size_t j = 0; j < i; j++) {
-                free(dp[j]);
-            }
-            free(dp);
-            return false;
-        }
-        for (size_t j = 0; j < n; j++) {
-            dp[i][j] = SIZE_MAX;
-        }
     }
     *length = l_c_s_recursion(x, y, m, n, dp);
 
@@ -303,21 +308,9 @@ void dynamic_programming(void)
         size_t min_cost;
         size_t n = sizeof(dims) / sizeof(dims[0]) - 1;
 
-        size_t** splits = calloc(n, sizeof(*splits));
-        if (splits == NULL) {
+        size_t** splits = NULL;
+        if (create_table(n, n, 0, &splits) == false) {
             return;
-        }
-        for (size_t i = 0; i < n; i++) {
-            splits[i] = calloc(n, sizeof(**splits));
-
-            if (splits[i] == NULL) {
-
-                for (size_t j = 0; j < i; j++) {
-                    free(splits[j]);
-                }
-                free(splits);
-                return;
-            }
         }
         if (matrix_chain_order(dims, n, &min_cost, splits)) {
             printf("min cost: %zu\n", min_cost);
