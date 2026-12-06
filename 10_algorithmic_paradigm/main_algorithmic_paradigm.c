@@ -158,7 +158,7 @@ bool max_subarray_sum(int array[], size_t n, int* max_sum_out, size_t* low_out, 
     }
     return true;
 }
-bool create_table(size_t m, size_t n, size_t initial, size_t** table_out[])
+bool create_table(size_t m, size_t n, size_t** table_out[], size_t initial)
 {
     if (table_out == NULL) {
         return false;
@@ -190,13 +190,24 @@ bool create_table(size_t m, size_t n, size_t initial, size_t** table_out[])
 
     return true;
 }
-bool matrix_chain_order(size_t dims[], size_t n, size_t* min_cost_out, size_t* splits[])
+bool matrix_chain_order(size_t dims[], size_t n, size_t* min_cost_out, size_t** splits_out[])
 {
-    if (dims == NULL || min_cost_out == NULL || splits == NULL || n == 0) {
+    if (dims == NULL || min_cost_out == NULL || splits_out == NULL || n == 0) {
         return false;
     }
+    *min_cost_out = 0;
+    *splits_out = NULL;
+
     size_t** costs = NULL;
-    if (create_table(n, n, 0, &costs) == false) {
+    if (create_table(n, n, &costs, 0) == false) {
+        return false;
+    }
+    size_t** splits = NULL;
+    if (create_table(n, n, &splits, 0) == false) {
+        for (size_t i = 0; i < n; i++) {
+            free(costs[i]);
+        }
+        free(costs);
         return false;
     }
     for (size_t length = 2; length <= n; length++) {
@@ -217,6 +228,7 @@ bool matrix_chain_order(size_t dims[], size_t n, size_t* min_cost_out, size_t* s
         }
     }
     *min_cost_out = costs[0][n - 1];
+    *splits_out = splits;
 
     for (size_t i = 0; i < n; i++) {
         free(costs[i]);
@@ -239,23 +251,26 @@ void print_matrix_optimal(size_t* splits[], size_t i, size_t j)
     print_matrix_optimal(splits, k + 1, j);
     printf(")");
 }
-bool l_c_s(char x[], char y[], size_t* length_out)
+bool l_c_s(char x[], char y[], size_t* length_out, char* sequence_out[])
 {
     if (x == NULL || y == NULL || length_out == NULL) {
         return false;
     }
     *length_out = 0;
+    if (sequence_out != NULL) {
+        *sequence_out = NULL;
+    }
     size_t m = strlen(x);
     size_t n = strlen(y);
-    if (m == 0 || n == 0) {
-        return true;
-    }
     size_t** dp = NULL;
-    if (create_table(m + 1, n + 1, 0, &dp) == false) {
+
+    size_t rows = m + 1;
+    size_t cols = n + 1;
+    if (create_table(rows, cols, &dp, 0) == false) {
         return false;
     }
-    for (size_t i = 1; i < m + 1; i++) {
-        for (size_t j = 1; j < n + 1; j++) {
+    for (size_t i = 1; i < rows; i++) {
+        for (size_t j = 1; j < cols; j++) {
             if (x[i - 1] == y[j - 1]) {
                 dp[i][j] = dp[i - 1][j - 1] + 1;
             } else {
@@ -263,9 +278,38 @@ bool l_c_s(char x[], char y[], size_t* length_out)
             }
         }
     }
-    *length_out = dp[m][n];
+    size_t length = dp[m][n];
 
-    for (size_t i = 0; i < m + 1; i++) {
+    if (sequence_out != NULL) {
+        *sequence_out = NULL;
+        char* sequence = malloc((length + 1) * sizeof(*sequence));
+        if (sequence == NULL) {
+            for (size_t i = 0; i < rows; i++) {
+                free(dp[i]);
+            }
+            free(dp);
+            return false;
+        }
+        size_t i = m;
+        size_t j = n;
+        size_t k = length;
+        sequence[k] = '\0';
+
+        while (i > 0 && j > 0) {
+            if (x[i - 1] == y[j - 1]) {
+                sequence[--k] = x[i - 1];
+                i--;
+                j--;
+            } else if (dp[i][j - 1] >= dp[i - 1][j]) {
+                j--;
+            } else {
+                i--;
+            }
+        }
+        *sequence_out = sequence;
+    }
+    *length_out = length;
+    for (size_t i = 0; i < rows; i++) {
         free(dp[i]);
     }
     free(dp);
@@ -309,26 +353,29 @@ void dynamic_programming(void)
         size_t n = sizeof(dims) / sizeof(dims[0]) - 1;
 
         size_t** splits = NULL;
-        if (create_table(n, n, 0, &splits) == false) {
-            return;
-        }
-        if (matrix_chain_order(dims, n, &min_cost, splits)) {
+        if (matrix_chain_order(dims, n, &min_cost, &splits)) {
             printf("min cost: %zu\n", min_cost);
             print_matrix_optimal(splits, 0, n - 1);
+            printf("\n");
+
+            for (size_t i = 0; i < n; i++) {
+                free(splits[i]);
+            }
+            free(splits);
         }
-        for (size_t i = 0; i < n; i++) {
-            free(splits[i]);
-        }
-        free(splits);
         break;
     }
     case 3: {
         char x[] = "abc";
         char y[] = "bacde";
         size_t length;
+        char* sequence = NULL;
 
-        if (l_c_s(x, y, &length)) {
+        if (l_c_s(x, y, &length, &sequence)) {
             printf("Length of LCS is %zu\n", length);
+            printf("LCS: %s\n", sequence);
+
+            free(sequence);
         }
         break;
     }
