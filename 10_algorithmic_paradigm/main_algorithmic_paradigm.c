@@ -158,7 +158,7 @@ bool max_subarray_sum(int array[], size_t n, int* max_sum_out, size_t* low_out, 
     }
     return true;
 }
-bool create_table(size_t m, size_t n, size_t** table_out[], size_t initial)
+bool create_table(size_t** table_out[], size_t m, size_t n, size_t initial)
 {
     if (table_out == NULL) {
         return false;
@@ -192,18 +192,18 @@ bool create_table(size_t m, size_t n, size_t** table_out[], size_t initial)
 }
 bool matrix_chain_order(size_t dims[], size_t n, size_t* min_cost_out, size_t** splits_out[])
 {
-    if (dims == NULL || min_cost_out == NULL || splits_out == NULL || n == 0) {
+    if (dims == NULL || n == 0 || min_cost_out == NULL || splits_out == NULL) {
         return false;
     }
     *min_cost_out = 0;
     *splits_out = NULL;
 
     size_t** costs = NULL;
-    if (create_table(n, n, &costs, 0) == false) {
+    if (create_table(&costs, n, n, 0) == false) {
         return false;
     }
     size_t** splits = NULL;
-    if (create_table(n, n, &splits, 0) == false) {
+    if (create_table(&splits, n, n, 0) == false) {
         for (size_t i = 0; i < n; i++) {
             free(costs[i]);
         }
@@ -266,7 +266,7 @@ bool l_c_s(char x[], char y[], size_t* length_out, char* sequence_out[])
 
     size_t rows = m + 1;
     size_t cols = n + 1;
-    if (create_table(rows, cols, &dp, 0) == false) {
+    if (create_table(&dp, rows, cols, 0) == false) {
         return false;
     }
     for (size_t i = 1; i < rows; i++) {
