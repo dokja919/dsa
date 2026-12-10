@@ -63,7 +63,8 @@ bool qp_search(QPSet* table, int key, size_t* index_out, QPItem* data_out)
     size_t n = probe_count(table->capacity);
 
     for (size_t i = 0; i < n; ++i) {
-        size_t hash_value = (initial + i * i) % table->capacity;
+        size_t offset = i;
+        size_t hash_value = (initial + i * offset) % table->capacity;
         QPSlot* target = &table->slots[hash_value];
 
         if (target->state == SLOT_EMPTY) {
