@@ -68,8 +68,8 @@ bool dh_search(DHSet* table, int key, size_t* index_out, DHItem* data_out)
     size_t offset = hash2(key, table->capacity);
 
     for (size_t i = 0; i < table->capacity; i++) {
-        size_t hash_value = (initial + i * offset) % table->capacity;
-        DHSlot* target = &table->slots[hash_value];
+        size_t index = (initial + i * offset) % table->capacity;
+        DHSlot* target = &table->slots[index];
 
         if (target->state == SLOT_EMPTY) {
             return false;
@@ -77,7 +77,7 @@ bool dh_search(DHSet* table, int key, size_t* index_out, DHItem* data_out)
         if (target->state == SLOT_OCCUPIED && target->data.key == key) {
 
             if (index_out != NULL) {
-                *index_out = hash_value;
+                *index_out = index;
             }
             if (data_out != NULL) {
                 *data_out = target->data;
@@ -144,10 +144,10 @@ static bool ensure_capacity(DHSet* table)
         size_t offset = hash2(slot->data.key, new_capacity);
 
         for (size_t i = 0; i < new_capacity; ++i) {
-            size_t new_hash_value = (initial + i * offset) % new_capacity;
+            size_t new_index = (initial + i * offset) % new_capacity;
 
-            if (new_slots[new_hash_value].state != SLOT_OCCUPIED) {
-                new_slots[new_hash_value] = *slot;
+            if (new_slots[new_index].state != SLOT_OCCUPIED) {
+                new_slots[new_index] = *slot;
                 break;
             }
         }
@@ -164,9 +164,9 @@ bool dh_insert(DHSet* table, DHItem data)
     if (table == NULL) {
         return false;
     }
-    size_t hash_value;
-    if (dh_search(table, data.key, &hash_value, NULL)) {
-        table->slots[hash_value].data = data;
+    size_t index;
+    if (dh_search(table, data.key, &index, NULL)) {
+        table->slots[index].data = data;
         return true;
     }
     if (!ensure_capacity(table)) {
@@ -176,8 +176,8 @@ bool dh_insert(DHSet* table, DHItem data)
     size_t offset = hash2(data.key, table->capacity);
 
     for (size_t i = 0; i < table->capacity; i++) {
-        hash_value = (initial + i * offset) % table->capacity;
-        DHSlot* slot = &table->slots[hash_value];
+        index = (initial + i * offset) % table->capacity;
+        DHSlot* slot = &table->slots[index];
 
         if (slot->state != SLOT_OCCUPIED) {
             slot->data = data;
@@ -214,9 +214,9 @@ bool dh_delete(DHSet* table, int key, DHItem* data_out)
     if (table == NULL) {
         return false;
     }
-    size_t hash_value;
-    if (dh_search(table, key, &hash_value, NULL) == false) {
+    size_t index;
+    if (dh_search(table, key, &index, NULL) == false) {
         return false;
     }
-    return dh_delete_at(table, hash_value, data_out);
+    return dh_delete_at(table, index, data_out);
 }

@@ -60,8 +60,8 @@ bool lp_search(LPSet* table, int key, size_t* index_out, LPItem* data_out)
     size_t offset = 1;
 
     for (size_t i = 0; i < table->capacity; i++) {
-        size_t hash_value = (initial + i * offset) % table->capacity;
-        LPSlot* target = &table->slots[hash_value];
+        size_t index = (initial + i * offset) % table->capacity;
+        LPSlot* target = &table->slots[index];
 
         if (target->state == SLOT_EMPTY) {
             return false;
@@ -69,7 +69,7 @@ bool lp_search(LPSet* table, int key, size_t* index_out, LPItem* data_out)
         if (target->state == SLOT_OCCUPIED && target->data.key == key) {
 
             if (index_out != NULL) {
-                *index_out = hash_value;
+                *index_out = index;
             }
             if (data_out != NULL) {
                 *data_out = target->data;
@@ -106,14 +106,14 @@ static bool ensure_capacity(LPSet* table)
         size_t initial = hash1(slot->data.key, new_capacity);
         size_t offset = 1;
         size_t i = 0;
-        size_t new_hash_value;
+        size_t new_index;
 
         do {
-            new_hash_value = (initial + i * offset) % new_capacity;
+            new_index = (initial + i * offset) % new_capacity;
             i++;
-        } while (new_slots[new_hash_value].state == SLOT_OCCUPIED);
+        } while (new_slots[new_index].state == SLOT_OCCUPIED);
 
-        new_slots[new_hash_value] = *slot;
+        new_slots[new_index] = *slot;
     }
     free(table->slots);
     table->slots = new_slots;
@@ -127,9 +127,9 @@ bool lp_insert(LPSet* table, LPItem data)
     if (table == NULL) {
         return false;
     }
-    size_t hash_value;
-    if (lp_search(table, data.key, &hash_value, NULL)) {
-        table->slots[hash_value].data = data;
+    size_t index;
+    if (lp_search(table, data.key, &index, NULL)) {
+        table->slots[index].data = data;
         return true;
     }
     if (ensure_capacity(table) == false) {
@@ -139,8 +139,8 @@ bool lp_insert(LPSet* table, LPItem data)
     size_t offset = 1;
 
     for (size_t i = 0; i < table->capacity; i++) {
-        hash_value = (initial + i * offset) % table->capacity;
-        LPSlot* slot = &table->slots[hash_value];
+        index = (initial + i * offset) % table->capacity;
+        LPSlot* slot = &table->slots[index];
 
         if (slot->state != SLOT_OCCUPIED) {
             slot->data = data;
@@ -177,9 +177,9 @@ bool lp_delete(LPSet* table, int key, LPItem* data_out)
     if (table == NULL) {
         return false;
     }
-    size_t hash_value;
-    if (lp_search(table, key, &hash_value, NULL) == false) {
+    size_t index;
+    if (lp_search(table, key, &index, NULL) == false) {
         return false;
     }
-    return lp_delete_at(table, hash_value, data_out);
+    return lp_delete_at(table, index, data_out);
 }

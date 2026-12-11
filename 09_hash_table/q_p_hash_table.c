@@ -64,15 +64,15 @@ bool qp_search(QPSet* table, int key, size_t* index_out, QPItem* data_out)
 
     for (size_t i = 0; i < n; ++i) {
         size_t offset = i;
-        size_t hash_value = (initial + i * offset) % table->capacity;
-        QPSlot* target = &table->slots[hash_value];
+        size_t index = (initial + i * offset) % table->capacity;
+        QPSlot* target = &table->slots[index];
 
         if (target->state == SLOT_EMPTY) {
             return false;
         }
         if (target->state == SLOT_OCCUPIED && target->data.key == key) {
             if (index_out != NULL) {
-                *index_out = hash_value;
+                *index_out = index;
             }
             if (data_out != NULL) {
                 *data_out = target->data;
@@ -131,20 +131,20 @@ static bool ensure_capacity(QPSet* table)
 
     for (size_t old_index = 0; old_index < table->capacity; old_index++) {
 
-        QPSlot* slot = &table->slots[old_index];
+        QPSlot* current = &table->slots[old_index];
 
-        if (slot->state != SLOT_OCCUPIED) {
+        if (current->state != SLOT_OCCUPIED) {
             continue;
         }
-        size_t initial = hash1(slot->data.key, new_capacity);
+        size_t initial = hash1(current->data.key, new_capacity);
         bool inserted = false;
 
         for (size_t i = 0; i < n; ++i) {
             size_t offset = i;
-            size_t new_hash_value = (initial + i * offset) % new_capacity;
+            size_t new_index = (initial + i * offset) % new_capacity;
 
-            if (new_slots[new_hash_value].state != SLOT_OCCUPIED) {
-                new_slots[new_hash_value] = *slot;
+            if (new_slots[new_index].state != SLOT_OCCUPIED) {
+                new_slots[new_index] = *current;
                 inserted = true;
                 break;
             }
@@ -166,9 +166,9 @@ bool qp_insert(QPSet* table, QPItem data)
     if (table == NULL) {
         return false;
     }
-    size_t hash_value;
-    if (qp_search(table, data.key, &hash_value, NULL)) {
-        table->slots[hash_value].data = data;
+    size_t index;
+    if (qp_search(table, data.key, &index, NULL)) {
+        table->slots[index].data = data;
         return true;
     }
     if (!ensure_capacity(table)) {
@@ -179,8 +179,8 @@ bool qp_insert(QPSet* table, QPItem data)
 
     for (size_t i = 0; i < n; ++i) {
         size_t offset = i;
-        hash_value = (initial + i * offset) % table->capacity;
-        QPSlot* slot = &table->slots[hash_value];
+        index = (initial + i * offset) % table->capacity;
+        QPSlot* slot = &table->slots[index];
 
         if (slot->state != SLOT_OCCUPIED) {
             slot->data = data;
@@ -217,9 +217,9 @@ bool qp_delete(QPSet* table, int key, QPItem* data_out)
     if (table == NULL) {
         return false;
     }
-    size_t hash_value;
-    if (!qp_search(table, key, &hash_value, NULL)) {
+    size_t index;
+    if (!qp_search(table, key, &index, NULL)) {
         return false;
     }
-    return qp_delete_at(table, hash_value, data_out);
+    return qp_delete_at(table, index, data_out);
 }
