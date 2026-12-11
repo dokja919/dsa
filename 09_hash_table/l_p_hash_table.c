@@ -98,12 +98,12 @@ static bool ensure_capacity(LPSet* table)
     }
     for (size_t old_index = 0; old_index < table->capacity; old_index++) {
 
-        LPSlot* slot = &table->slots[old_index];
+        LPSlot* current = &table->slots[old_index];
 
-        if (slot->state != SLOT_OCCUPIED) {
+        if (current->state != SLOT_OCCUPIED) {
             continue;
         }
-        size_t initial = hash1(slot->data.key, new_capacity);
+        size_t initial = hash1(current->data.key, new_capacity);
         size_t offset = 1;
         size_t i = 0;
         size_t new_index;
@@ -113,7 +113,7 @@ static bool ensure_capacity(LPSet* table)
             i++;
         } while (new_slots[new_index].state == SLOT_OCCUPIED);
 
-        new_slots[new_index] = *slot;
+        new_slots[new_index] = *current;
     }
     free(table->slots);
     table->slots = new_slots;

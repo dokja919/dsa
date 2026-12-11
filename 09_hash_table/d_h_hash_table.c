@@ -135,19 +135,19 @@ static bool ensure_capacity(DHSet* table)
     }
     for (size_t old_index = 0; old_index < table->capacity; old_index++) {
 
-        DHSlot* slot = &table->slots[old_index];
+        DHSlot* current = &table->slots[old_index];
 
-        if (slot->state != SLOT_OCCUPIED) {
+        if (current->state != SLOT_OCCUPIED) {
             continue;
         }
-        size_t initial = hash1(slot->data.key, new_capacity);
-        size_t offset = hash2(slot->data.key, new_capacity);
+        size_t initial = hash1(current->data.key, new_capacity);
+        size_t offset = hash2(current->data.key, new_capacity);
 
         for (size_t i = 0; i < new_capacity; ++i) {
             size_t new_index = (initial + i * offset) % new_capacity;
 
             if (new_slots[new_index].state != SLOT_OCCUPIED) {
-                new_slots[new_index] = *slot;
+                new_slots[new_index] = *current;
                 break;
             }
         }
