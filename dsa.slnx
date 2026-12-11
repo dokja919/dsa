@@ -14,6 +14,7 @@
   <Project Path="08_sorting_algorithm/08_sorting_algorithm.vcxproj" Id="b8f126cb-7b7f-4dcf-9b93-1c0f02d51f21" />
   <Project Path="09_hash_table/09_hash_table.vcxproj" Id="036ba3c8-1880-4a6a-86f2-f0a4a72bc632" />
   <Project Path="10_algorithmic_paradigm/10_algorithmic_paradigm.vcxproj" Id="9d197b00-74ea-415f-a61e-ef451faad936" />
+  <Project Path="11_graph/11_graph.vcxproj" Id="af29295c-d578-44bb-a03d-030bc9a3c04d" />
   <Project Path="disjoint_set/disjoint_set.vcxproj" Id="a9c581ad-befe-4773-a0ca-85d3a35d3362" />
   <Project Path="etc/etc.vcxproj" Id="7bb69846-d080-471d-83b9-0feb25c6fc17" />
 </Solution>
