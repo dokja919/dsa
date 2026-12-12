@@ -1,0 +1,9 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="linear_data_structures/linear_data_structures.vcxproj" Id="1cac548a-1ede-4a34-9293-49cf52cff8b8" />
+  <Project Path="sorting_algorithms/sorting_algorithms.vcxproj" Id="1f594c02-10f6-4063-9677-426578137c42" />
+  <Project Path="trees/trees.vcxproj" Id="6bdfd0d0-68be-48b6-b9e0-e2a00165e479" />
+</Solution>
