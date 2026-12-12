@@ -3,5 +3,5 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
-  <Project Path="algorithm-training/algorithm-training.vcxproj" />
+  <Project Path="algorithm-training/algorithm-training.vcxproj" Id="e057fbae-0d5e-4492-902a-0b8d15111cc5" />
 </Solution>

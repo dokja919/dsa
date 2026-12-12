@@ -15,7 +15,10 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="graph.c">
+    <ClCompile Include="main_graph.c">
+      <Filter>소스 파일</Filter>
+    </ClCompile>
+    <ClCompile Include="adjacency_matrix_graph.c">
       <Filter>소스 파일</Filter>
     </ClCompile>
   </ItemGroup>
