@@ -5,11 +5,10 @@
 
 void add_edge(bool mat[][size], size_t u, size_t v)
 {
-    mat[u][v] = 1;
-    mat[v][u] = 1;
+    mat[u][v] = true;
+    mat[v][u] = true;
 }
-
-void breadth_first_search(bool mat[][size], size_t n, size_t start)
+void breadth_first_search(bool matrix[][size], size_t n, size_t start)
 {
     size_t queue[size];
     size_t front = 0;
@@ -17,17 +16,17 @@ void breadth_first_search(bool mat[][size], size_t n, size_t start)
 
     bool visited[size] = { 0 };
 
-    visited[start] = 1;
+    visited[start] = true;
     queue[rear++] = start;
+    printf("\nBFS Traversal\n");
 
     while (front < rear) {
         size_t current = queue[front++];
-
         printf("%zu ", current);
 
         for (size_t i = 0; i < n; i++) {
-            if (mat[current][i] == 1 && visited[i] == 0) {
-                visited[i] = 1;
+            if (matrix[current][i] == true && visited[i] == false) {
+                visited[i] = true;
                 queue[rear++] = i;
             }
         }
@@ -36,9 +35,12 @@ void breadth_first_search(bool mat[][size], size_t n, size_t start)
 }
 void print(bool mat[][size], size_t n)
 {
+    printf("Adjacency Matrix Representation\n");
+
     for (size_t i = 0; i < n; i++) {
-        for (size_t j = 0; j < n; j++)
+        for (size_t j = 0; j < n; j++) {
             printf("%d ", mat[i][j]);
+        }
         printf("\n");
     }
 }
@@ -51,10 +53,8 @@ int main()
     add_edge(graph, 1, 2);
     add_edge(graph, 2, 3);
 
-    printf("Adjacency Matrix Representation\n");
     print(graph, size);
 
-    printf("\nBFS Traversal\n");
     breadth_first_search(graph, size, 0);
 
     return 0;
