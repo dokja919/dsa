@@ -1,0 +1,15 @@
+#ifndef ADJACENCY_MATRIX_GRAPH_H
+#define ADJACENCY_MATRIX_GRAPH_H
+
+#include <stdbool.h>
+#include <stddef.h>
+
+typedef struct AdjacencyMatrixGraph AMGraph;
+
+AMGraph* am_create(size_t size);
+void am_destroy(AMGraph* graph);
+bool am_add_edge(AMGraph* graph, size_t u, size_t v);
+void am_print(AMGraph* graph);
+void am_bfs(AMGraph* graph, size_t start);
+
+#endif

@@ -143,6 +143,9 @@
     <ClCompile Include="adjacency_matrix_graph.c" />
     <ClCompile Include="main_graph.c" />
   </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="adjacency_matrix_graph.h" />
+  </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>

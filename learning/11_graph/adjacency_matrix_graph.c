@@ -1,61 +1,110 @@
+#include "adjacency_matrix_graph.h"
 #include <stdbool.h>
 #include <stdio.h>
+#include <stdlib.h>
 
-#define size 4
+struct AdjacencyMatrixGraph {
+    size_t size;
+    bool** matrix;
+};
 
-void add_edge(bool mat[][size], size_t u, size_t v)
+AMGraph* am_create(size_t size)
 {
-    mat[u][v] = true;
-    mat[v][u] = true;
+    if (size == 0) {
+        return NULL;
+    }
+    AMGraph* graph = malloc(sizeof(*graph));
+    if (graph == NULL) {
+        return NULL;
+    }
+    graph->size = size;
+
+    graph->matrix = malloc(size * sizeof(*graph->matrix));
+    if (graph->matrix == NULL) {
+        free(graph);
+        return NULL;
+    }
+    for (size_t i = 0; i < size; i++) {
+        graph->matrix[i] = calloc(size, sizeof(**graph->matrix));
+
+        if (graph->matrix[i] == NULL) {
+            for (size_t j = 0; j < i; j++) {
+                free(graph->matrix[j]);
+            }
+            free(graph->matrix);
+            free(graph);
+            return NULL;
+        }
+    }
+    return graph;
 }
-void breadth_first_search(bool matrix[][size], size_t n, size_t start)
+bool am_add_edge(AMGraph* graph, size_t u, size_t v)
 {
-    size_t queue[size];
+    if (graph == NULL || u >= graph->size || v >= graph->size) {
+        return false;
+    }
+    graph->matrix[u][v] = true;
+    graph->matrix[v][u] = true;
+
+    return true;
+}
+void am_print(AMGraph* graph)
+{
+    if (graph == NULL) {
+        return;
+    }
+    printf("Adjacency Matrix:\n");
+
+    for (size_t i = 0; i < graph->size; i++) {
+        for (size_t j = 0; j < graph->size; j++) {
+            printf("%d ", graph->matrix[i][j]);
+        }
+        printf("\n");
+    }
+}
+void am_bfs(AMGraph* graph, size_t start)
+{
+    if (graph == NULL || start >= graph->size) {
+        return;
+    }
+    size_t* queue = malloc(graph->size * sizeof(*queue));
+    bool* visited = calloc(graph->size, sizeof(*visited));
+    if (queue == NULL || visited == NULL) {
+        free(queue);
+        free(visited);
+        return;
+    }
     size_t front = 0;
     size_t rear = 0;
 
-    bool visited[size] = { 0 };
-
-    visited[start] = true;
     queue[rear++] = start;
+    visited[start] = true;
     printf("\nBFS Traversal\n");
 
     while (front < rear) {
         size_t current = queue[front++];
-        printf("%zu ", current);
+        printf("%zu -> ", current);
 
-        for (size_t i = 0; i < n; i++) {
-            if (matrix[current][i] == true && visited[i] == false) {
+        for (size_t i = 0; i < graph->size; i++) {
+            if (graph->matrix[current][i] == true && visited[i] == false) {
                 visited[i] = true;
                 queue[rear++] = i;
             }
         }
     }
     printf("\n");
-}
-void print(bool mat[][size], size_t n)
-{
-    printf("Adjacency Matrix Representation\n");
 
-    for (size_t i = 0; i < n; i++) {
-        for (size_t j = 0; j < n; j++) {
-            printf("%d ", mat[i][j]);
-        }
-        printf("\n");
+    free(queue);
+    free(visited);
+}
+void am_destroy(AMGraph* graph)
+{
+    if (graph == NULL) {
+        return;
     }
-}
-int main()
-{
-    bool graph[size][size] = { 0 };
-
-    add_edge(graph, 0, 1);
-    add_edge(graph, 0, 2);
-    add_edge(graph, 1, 2);
-    add_edge(graph, 2, 3);
-
-    print(graph, size);
-
-    breadth_first_search(graph, size, 0);
-
-    return 0;
+    for (size_t i = 0; i < graph->size; i++) {
+        free(graph->matrix[i]);
+    }
+    free(graph->matrix);
+    free(graph);
 }
