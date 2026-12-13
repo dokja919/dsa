@@ -140,6 +140,7 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="adjacency_list_graph.c" />
     <ClCompile Include="adjacency_matrix_graph.c" />
     <ClCompile Include="main_graph.c" />
   </ItemGroup>
