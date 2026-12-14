@@ -195,7 +195,7 @@ bool bs_delete(BSOrderedSet* tree, int key, BSItem* data_out)
     }
     // 1. 삭제할 노드 탐색
     BSNode* target;
-    if (bs_search(tree, key, &target) == false) {
+    if (bs_search(tree, key, &target, NULL) == false) {
         return false;
     }
     return delete_node(tree, target, data_out);

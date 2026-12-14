@@ -3,15 +3,17 @@
 
 void am_test(void)
 {
-    size_t vertex_count = 4;
-    AMGraph* graph = am_create(vertex_count);
+    size_t vertices = 4;
+    bool is_directed = false;
+    AMGraph* graph = am_create(vertices, is_directed);
     if (graph == NULL) {
         return;
     }
     am_add_edge(graph, 0, 1);
-    am_add_edge(graph, 0, 2);
+    // am_add_edge(graph, 0, 2);
     am_add_edge(graph, 1, 2);
-    am_add_edge(graph, 2, 3);
+    // am_add_edge(graph, 2, 3);
+    am_add_edge(graph, 3, 2);
 
     am_print(graph);
 

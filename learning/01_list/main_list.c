@@ -123,18 +123,18 @@ void cdl_test(void)
     if (cdl_search(list, 20, &iter, &data)) {
         printf("Found: %d\n", data);
         cdl_insert_before(list, iter, 15);
-        cdl_set(list, iter, 21);
+        cdl_set(iter, 21);
     }
-    list_print(list);
+    cdl_print(list);
 
     if (cdl_search(list, 21, &iter, NULL)) {
 
-        if (list_delete(list, iter, &data)) {
+        if (cdl_delete_iter(list, iter, &data)) {
             printf("Deleted: %d\n", data);
             iter = NULL;
         }
     }
-    list_print(list);
+    cdl_print(list);
 
     cdl_destroy(list);
 }

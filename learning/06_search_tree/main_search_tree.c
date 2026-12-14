@@ -33,6 +33,9 @@ void bs_test(void)
 void avl_test(void)
 {
     AVLOrderedSet* os = avl_create();
+    if (os == NULL) {
+        return;
+    }
     int keys[] = { 10, 20, 30, 40, 50, 25 };
 
     for (int i = 0; i < 6; i++) {
@@ -49,6 +52,9 @@ void avl_test(void)
 void rb_test(void)
 {
     RBOrderedSet* os = rb_create();
+    if (os == NULL) {
+        return;
+    }
     int keys[] = { 10, 20, 30, 40, 50, 25 };
 
     for (int i = 0; i < 6; i++) {

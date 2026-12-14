@@ -4,28 +4,30 @@
 #include <stdlib.h>
 
 struct AdjacencyMatrixGraph {
-    size_t size;
     bool** matrix;
+    size_t vertices;
+    bool is_directed;
 };
 
-AMGraph* am_create(size_t size)
+AMGraph* am_create(size_t vertices, bool is_directed)
 {
-    if (size == 0) {
+    if (vertices == 0) {
         return NULL;
     }
     AMGraph* graph = malloc(sizeof(*graph));
     if (graph == NULL) {
         return NULL;
     }
-    graph->size = size;
+    graph->vertices = vertices;
+    graph->is_directed = is_directed;
 
-    graph->matrix = malloc(size * sizeof(*graph->matrix));
+    graph->matrix = malloc(vertices * sizeof(*graph->matrix));
     if (graph->matrix == NULL) {
         free(graph);
         return NULL;
     }
-    for (size_t i = 0; i < size; i++) {
-        graph->matrix[i] = calloc(size, sizeof(**graph->matrix));
+    for (size_t i = 0; i < vertices; i++) {
+        graph->matrix[i] = calloc(vertices, sizeof(**graph->matrix));
 
         if (graph->matrix[i] == NULL) {
             for (size_t j = 0; j < i; j++) {
@@ -40,12 +42,13 @@ AMGraph* am_create(size_t size)
 }
 bool am_add_edge(AMGraph* graph, size_t u, size_t v)
 {
-    if (graph == NULL || u >= graph->size || v >= graph->size) {
+    if (graph == NULL || u >= graph->vertices || v >= graph->vertices) {
         return false;
     }
     graph->matrix[u][v] = true;
-    graph->matrix[v][u] = true;
-
+    if (graph->is_directed == false) {
+        graph->matrix[v][u] = true;
+    }
     return true;
 }
 void am_print(AMGraph* graph)
@@ -55,8 +58,8 @@ void am_print(AMGraph* graph)
     }
     printf("Adjacency Matrix:\n");
 
-    for (size_t i = 0; i < graph->size; i++) {
-        for (size_t j = 0; j < graph->size; j++) {
+    for (size_t i = 0; i < graph->vertices; i++) {
+        for (size_t j = 0; j < graph->vertices; j++) {
             printf("%d ", graph->matrix[i][j]);
         }
         printf("\n");
@@ -64,11 +67,11 @@ void am_print(AMGraph* graph)
 }
 void am_bfs(AMGraph* graph, size_t start)
 {
-    if (graph == NULL || start >= graph->size) {
+    if (graph == NULL || start >= graph->vertices) {
         return;
     }
-    size_t* queue = malloc(graph->size * sizeof(*queue));
-    bool* visited = calloc(graph->size, sizeof(*visited));
+    size_t* queue = malloc(graph->vertices * sizeof(*queue));
+    bool* visited = calloc(graph->vertices, sizeof(*visited));
     if (queue == NULL || visited == NULL) {
         free(queue);
         free(visited);
@@ -85,7 +88,7 @@ void am_bfs(AMGraph* graph, size_t start)
         size_t current = queue[front++];
         printf("%zu -> ", current);
 
-        for (size_t i = 0; i < graph->size; i++) {
+        for (size_t i = 0; i < graph->vertices; i++) {
             if (graph->matrix[current][i] == true && visited[i] == false) {
                 visited[i] = true;
                 queue[rear++] = i;
@@ -93,7 +96,6 @@ void am_bfs(AMGraph* graph, size_t start)
         }
     }
     printf("\n");
-
     free(queue);
     free(visited);
 }
@@ -102,7 +104,7 @@ void am_destroy(AMGraph* graph)
     if (graph == NULL) {
         return;
     }
-    for (size_t i = 0; i < graph->size; i++) {
+    for (size_t i = 0; i < graph->vertices; i++) {
         free(graph->matrix[i]);
     }
     free(graph->matrix);

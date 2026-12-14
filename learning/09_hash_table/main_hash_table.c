@@ -108,27 +108,25 @@ void qp_test(void)
     printf("--- Insert ---\n");
     for (size_t i = 0; i < size; ++i) {
         QPItem item = { .key = keys[i] };
-        print_result("Insert key", keys[i], qp_insert(table, item));
+        printf("%s %d: %s\n", "Insert key", keys[i], qp_insert(table, item) ? "PASS" : "FAIL");
     }
 
     printf("\n--- Search ---\n");
     for (size_t i = 0; i < size; ++i) {
         bool found = qp_search(table, keys[i], NULL, &data);
-        print_result("Search key", keys[i], found && data.key == keys[i]);
+        printf("%s %d: %s\n", "Search key", keys[i], found && data.key == keys[i] ? "PASS" : "FAIL");
     }
 
     printf("\n--- Delete by key ---\n");
     bool deleted = qp_delete(table, 42, &data);
-    print_result("Delete key", 42, deleted && data.key == 42);
-    print_result("Search deleted key", 42,
-                 !qp_search(table, 42, NULL, NULL));
+    printf("%s %d: %s\n", "Delete key", 42, deleted && data.key == 42 ? "PASS" : "FAIL");
+    printf("%s %d: %s\n", "Search deleted key", 42, !qp_search(table, 42, NULL, NULL) ? "PASS" : "FAIL");
 
     printf("\n--- Delete by index ---\n");
     bool found = qp_search(table, 58, &index, NULL);
     deleted = found && qp_delete_at(table, index, &data);
-    print_result("Delete key by index", 58, deleted && data.key == 58);
-    print_result("Search deleted key", 58,
-                 !qp_search(table, 58, NULL, NULL));
+    printf("%s %d: %s\n", "Delete key by index", 58, deleted && data.key == 58 ? "PASS" : "FAIL");
+    printf("%s %d: %s\n", "Search deleted key", 58, !qp_search(table, 58, NULL, NULL) ? "PASS" : "FAIL");
 
     qp_destroy(table);
 }
@@ -150,7 +148,7 @@ void dh_test(void)
         printf("Found: key = 23\n");
     }
 
-    if (lp_delete(table, 5, &data)) {
+    if (dh_delete(table, 5, &data)) {
         printf("Key 5 deleted.\n");
     }
     dh_destroy(table);

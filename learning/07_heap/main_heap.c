@@ -18,7 +18,7 @@ void b_test(void)
     }
     printf("Heap size: %zu\n", b_size(pq));
 
-    if (heap_peek(pq, &data)) {
+    if (b_peek(pq, &data)) {
         printf("Top priority: %d\n", data.priority);
     }
 
