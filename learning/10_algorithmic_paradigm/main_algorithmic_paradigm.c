@@ -27,14 +27,13 @@ bool binary_search(int array[], size_t n, int key, size_t* index_out)
     while (low < high) {
         size_t mid = low + (high - low) / 2;
 
-        if (array[mid] == key) {
-            *index_out = mid;
-            return true;
-        }
         if (key < array[mid]) {
             high = mid;
-        } else {
+        } else if (key > array[mid]) {
             low = mid + 1;
+        } else {
+            *index_out = mid;
+            return true;
         }
     }
     return false;

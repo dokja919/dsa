@@ -3,6 +3,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+#define LP_THRESHOLD 0.7
+
 enum {
     LP_INITIAL_CAPACITY = 8 // 16
 };
@@ -23,6 +25,7 @@ struct LinearProbingHashTable {
     size_t capacity;
     size_t size;
     size_t used;
+    float threshold;
 };
 
 LPSet* lp_create(void)
@@ -37,6 +40,8 @@ LPSet* lp_create(void)
         free(table);
         return NULL;
     }
+    table->threshold = LP_THRESHOLD;
+
     return table;
 }
 void lp_destroy(LPSet* table)
@@ -84,12 +89,13 @@ static bool ensure_capacity(LPSet* table)
     if (table == NULL) {
         return false;
     }
-    size_t threshold = (table->capacity / 10) * 7 + ((table->capacity % 10) * 7) / 10;
-    if (table->used < threshold) {
+    float used_load_factor = (float)table->used / (float)table->capacity;
+    if (used_load_factor < table->threshold) {
         return true;
     }
     size_t new_capacity = table->capacity;
-    if (table->size >= threshold) {
+    float load_factor = (float)table->size / (float)table->capacity;
+    if (load_factor >= table->threshold) {
         new_capacity *= 2;
     }
     LPSlot* new_slots = calloc(new_capacity, sizeof(*new_slots));

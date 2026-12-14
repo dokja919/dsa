@@ -15,12 +15,12 @@ void bubble_sort(int array[], size_t n)
     if (array == NULL || n <= 1) {
         return;
     }
-    for (size_t pass = 0; pass < n - 1; pass++) {
+    for (size_t i = n - 1; i > 0; i--) {
         bool swapped = false;
 
-        for (size_t i = 0; i < n - 1 - pass; i++) {
-            if (array[i] > array[i + 1]) {
-                swap(&array[i], &array[i + 1]);
+        for (size_t j = 0; j < i; j++) {
+            if (array[j] > array[j + 1]) {
+                swap(&array[j], &array[j + 1]);
                 swapped = true;
             }
         }
@@ -62,7 +62,6 @@ void insertion_sort(int array[], size_t n)
             array[position] = array[position - 1];
             position--;
         }
-
         array[position] = key;
     }
 }
@@ -150,7 +149,7 @@ void quick_sort(int array[], size_t low, size_t high)
     quick_sort(array, pivot_index + 1, high);
 }
 // Heap sort
-void heapify(int array[], size_t n, size_t parent)
+void heapify(int array[], size_t n, size_t parent) // -> 반복문
 {
     size_t left = 2 * parent + 1;
     if (left >= n) {
@@ -320,7 +319,6 @@ void bucket_sort(int array[], size_t n)
             for (size_t j = 0; j < n; j++) {
                 free(buckets[j].data);
             }
-
             free(buckets);
             return;
         }

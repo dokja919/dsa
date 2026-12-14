@@ -135,9 +135,11 @@ bool bs_search(BSOrderedSet* tree, int key, BSIter* iter_out, BSItem* data_out)
     BSNode* target = tree->root;
 
     while (target != NULL) {
-
-        if (key == target->data.key) {
-
+        if (key < target->data.key) {
+            target = target->left;
+        } else if (key > target->data.key) {
+            target = target->right;
+        } else {
             if (iter_out != NULL) {
                 *iter_out = target;
             }
@@ -145,10 +147,6 @@ bool bs_search(BSOrderedSet* tree, int key, BSIter* iter_out, BSItem* data_out)
                 *data_out = target->data;
             }
             return true;
-        } else if (key < target->data.key) {
-            target = target->left;
-        } else {
-            target = target->right;
         }
     }
     return false;

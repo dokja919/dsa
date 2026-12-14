@@ -2,6 +2,8 @@
 #include <stdbool.h>
 #include <stdlib.h>
 
+#define QP_THRESHOLD 0.5
+
 enum {
     QP_INITIAL_CAPACITY = 11
 };
@@ -22,6 +24,7 @@ struct QuadraticProbingHashTable {
     size_t capacity;
     size_t size;
     size_t used;
+    float threshold;
 };
 
 QPSet* qp_create(void)
@@ -36,6 +39,8 @@ QPSet* qp_create(void)
         free(table);
         return NULL;
     }
+    table->threshold = QP_THRESHOLD;
+
     return table;
 }
 void qp_destroy(QPSet* table)
@@ -115,12 +120,14 @@ static bool ensure_capacity(QPSet* table)
     if (table == NULL) {
         return false;
     }
-    size_t threshold = table->capacity / 2;
-    if (table->used < threshold) {
+    float used_load_factor = (float)table->used / (float)table->capacity;
+    if (used_load_factor < table->threshold) {
         return true;
     }
     size_t new_capacity = table->capacity;
-    if (table->size >= threshold) {
+    float load_factor = (float)table->size / (float)table->capacity;
+
+    if (load_factor >= table->threshold) {
         new_capacity = next_prime(table->capacity * 2);
     }
     QPSlot* new_slots = calloc(new_capacity, sizeof(*new_slots));

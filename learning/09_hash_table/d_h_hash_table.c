@@ -3,6 +3,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+#define DH_THRESHOLD 0.7
+
 enum {
     DH_INITIAL_CAPACITY = 11
 };
@@ -23,6 +25,7 @@ struct DoubleHashingHashTable {
     size_t capacity;
     size_t size;
     size_t used;
+    float threshold;
 };
 
 DHSet* dh_create(void)
@@ -37,6 +40,8 @@ DHSet* dh_create(void)
         free(table);
         return NULL;
     }
+    table->threshold = DH_THRESHOLD;
+
     return table;
 }
 void dh_destroy(DHSet* table)
@@ -120,13 +125,14 @@ static bool ensure_capacity(DHSet* table)
     if (table == NULL) {
         return false;
     }
-    size_t threshold = (table->capacity / 10) * 7 + ((table->capacity % 10) * 7) / 10;
-    if (table->used < threshold) {
+    float used_load_factor = (float)table->used / (float)table->capacity;
+    if (used_load_factor < table->threshold) {
         return true;
     }
     size_t new_capacity = table->capacity;
+    float load_factor = (float)table->size / (float)table->capacity;
 
-    if (table->size >= threshold) {
+    if (load_factor >= table->threshold) {
         new_capacity = next_prime(table->capacity * 2);
     }
     DHSlot* new_slots = calloc(new_capacity, sizeof(*new_slots));

@@ -4,7 +4,7 @@
 void am_test(void)
 {
     size_t vertices = 4;
-    bool is_directed = false;
+    bool is_directed = true;
     AMGraph* graph = am_create(vertices, is_directed);
     if (graph == NULL) {
         return;

@@ -1,6 +1,8 @@
 #include "s_c_hash_table.h"
 #include <stdlib.h>
 
+#define SC_THRESHOLD 0.75
+
 enum {
     SC_INITIAL_CAPACITY = 16
 };
@@ -15,6 +17,7 @@ struct SeparateChainingHashTable {
     SCNode** buckets;
     size_t capacity;
     size_t size;
+    float threshold;
 };
 SCSet* sc_create(void)
 {
@@ -28,6 +31,7 @@ SCSet* sc_create(void)
         return NULL;
     }
     table->capacity = SC_INITIAL_CAPACITY;
+    table->threshold = SC_THRESHOLD;
 
     return table;
 }
@@ -69,8 +73,8 @@ static bool ensure_capacity(SCSet* table)
     if (table == NULL) {
         return false;
     }
-    size_t threshold = table->capacity - table->capacity / 4;
-    if (table->size < threshold) {
+    float load_factor = (float)table->size / (float)table->capacity;
+    if (load_factor < table->threshold) {
         return true;
     }
     size_t new_capacity = table->capacity * 2;
