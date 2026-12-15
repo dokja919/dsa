@@ -15,14 +15,8 @@ AMGraph* am_create(size_t vertices, bool is_directed)
         return NULL;
     }
     AMGraph* graph = malloc(sizeof(*graph));
-    if (graph == NULL) {
-        return NULL;
-    }
-    graph->vertices = vertices;
-    graph->is_directed = is_directed;
-
     graph->matrix = malloc(vertices * sizeof(*graph->matrix));
-    if (graph->matrix == NULL) {
+    if (graph == NULL || graph->matrix == NULL) {
         free(graph);
         return NULL;
     }
@@ -38,8 +32,59 @@ AMGraph* am_create(size_t vertices, bool is_directed)
             return NULL;
         }
     }
+    graph->vertices = vertices;
+    graph->is_directed = is_directed;
+
     return graph;
 }
+// void addVertex(char label)
+//{
+//     struct Vertex* vertex =
+//         (struct Vertex*)malloc(sizeof(struct Vertex));
+//     vertex->label = label;
+//     vertex->visited = false;
+//     lstVertices[vertexCount++] = vertex;
+// }
+// void addVertex(GraphAdjMat* graph, int val)
+//{
+//    if (graph->size == MAX_SIZE) {
+//        fprintf(stderr, "그래프의 정점 수가 최댓값에 도달함\n");
+//        return;
+//    }
+//    // n번째 정점을 추가하고 n번째 행과 열을 0으로 초기화
+//    int n = graph->size;
+//    graph->vertices[n] = val;
+//    for (int i = 0; i <= n; i++) {
+//        graph->adjMat[n][i] = graph->adjMat[i][n] = 0;
+//    }
+//    graph->size++;
+//}
+//
+///* 정점 삭제 */
+// void removeVertex(GraphAdjMat* graph, int index)
+//{
+//     if (index < 0 || index >= graph->size) {
+//         fprintf(stderr, "정점 인덱스가 범위를 벗어남\n");
+//         return;
+//     }
+//     // 정점 리스트에서 인덱스가 index인 정점 삭제
+//     for (int i = index; i < graph->size - 1; i++) {
+//         graph->vertices[i] = graph->vertices[i + 1];
+//     }
+//     // 인접 행렬에서 인덱스가 index인 행 삭제
+//     for (int i = index; i < graph->size - 1; i++) {
+//         for (int j = 0; j < graph->size; j++) {
+//             graph->adjMat[i][j] = graph->adjMat[i + 1][j];
+//         }
+//     }
+//     // 인접 행렬에서 인덱스가 index인 열 삭제
+//     for (int i = 0; i < graph->size; i++) {
+//         for (int j = index; j < graph->size - 1; j++) {
+//             graph->adjMat[i][j] = graph->adjMat[i][j + 1];
+//         }
+//     }
+//     graph->size--;
+// }
 bool am_add_edge(AMGraph* graph, size_t u, size_t v)
 {
     if (graph == NULL || u >= graph->vertices || v >= graph->vertices) {
@@ -49,6 +94,15 @@ bool am_add_edge(AMGraph* graph, size_t u, size_t v)
     if (graph->is_directed == false) {
         graph->matrix[v][u] = true;
     }
+    return true;
+}
+bool am_remove_edge(AMGraph* graph, size_t u, size_t v)
+{
+    if (graph == NULL || u >= graph->vertices || v >= graph->vertices) {
+        return false;
+    }
+    graph->matrix[u][v] = 0;
+
     return true;
 }
 void am_print(AMGraph* graph)

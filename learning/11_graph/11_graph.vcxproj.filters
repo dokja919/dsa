@@ -29,5 +29,8 @@
     <ClInclude Include="adjacency_matrix_graph.h">
       <Filter>헤더 파일</Filter>
     </ClInclude>
+    <ClInclude Include="adjacency_list_graph.h">
+      <Filter>헤더 파일</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>

@@ -1,76 +1,130 @@
-// #include <stdio.h>
-// #include <stdlib.h>
-//
-// struct AdjListNode {
-//     int dest;
-//     struct AdjListNode* next;
-// };
-//
-// struct Graph {
-//     int V;
-//     struct AdjListNode** array;
-// };
-//
-//// Function to create a new adjacency list node
-// struct AdjListNode* newAdjListNode(int dest)
+#include "adjacency_list_graph.h"
+#include <stdio.h>
+#include <stdlib.h>
+
+typedef struct ALNode {
+    size_t vertex;
+    struct ALNode* next;
+} ALNode;
+
+struct AdjacencyListGraph {
+    size_t vertices;
+    struct ALNode** list;
+    bool is_directed;
+};
+
+ALGraph* al_create(size_t vertices, bool is_directed)
+{
+    ALGraph* graph = malloc(sizeof(*graph));
+    graph->list = calloc(vertices, sizeof(ALNode*));
+    if (graph == NULL || graph->list == NULL) {
+        return NULL;
+    }
+    graph->vertices = vertices;
+    graph->is_directed = is_directed;
+
+    return graph;
+}
+static ALNode* node_create(size_t vertex)
+{
+    ALNode* new_node = malloc(sizeof(*new_node));
+    if (new_node == NULL) {
+        return NULL;
+    }
+    new_node->vertex = vertex;
+    new_node->next = NULL;
+
+    return new_node;
+}
+bool al_add_edge(ALGraph* graph, size_t u, size_t v)
+{
+    if (graph == NULL || u >= graph->vertices || v >= graph->vertices) {
+        return false;
+    }
+    ALNode* new_node = node_create(v);
+    if (new_node == NULL) {
+        return false;
+    }
+    new_node->next = graph->list[u];
+    graph->list[u] = new_node;
+
+    if (graph->is_directed == true) {
+        new_node = node_create(u);
+        if (new_node == NULL) {
+            return false;
+        }
+        new_node->next = graph->list[v];
+        graph->list[v] = new_node;
+    }
+    return true;
+}
+void al_print(ALGraph* graph)
+{
+    if (graph == NULL) {
+        return;
+    }
+    printf("Adjacency list:\n");
+
+    for (size_t i = 0; i < graph->vertices; i++) {
+        printf("%zu -> ", i);
+        for (ALNode* current = graph->list[i]; current; current = current->next) {
+            printf("%zu -> ", current->vertex);
+        }
+        printf("\n");
+    }
+}
+// void BFS(Graph* graph, int start)
 //{
-//     struct AdjListNode* newNode = malloc(sizeof(struct AdjListNode));
-//     newNode->dest = dest;
-//     newNode->next = NULL;
-//     return newNode;
-// }
+//     int* queue = malloc(graph->vertexCount * sizeof(int));
+//     bool* visited = calloc(graph->vertexCount, sizeof(bool));
 //
-//// Function to create a graph of V vertices
-// struct Graph* createGraph(int V)
-//{
-//     struct Graph* graph = malloc(sizeof(struct Graph));
-//     graph->V = V;
-//     graph->array = calloc(V, sizeof(struct AdjListNode*));
-//     return graph;
-// }
-//
-//// Function to add an edge to an undirected graph
-// void addEdge(struct Graph* graph, int src, int dest)
-//{
-//
-//     // Add an edge from src to dest
-//     struct AdjListNode* node = newAdjListNode(dest);
-//     node->next = graph->array[src];
-//     graph->array[src] = node;
-//
-//     // Since the graph is undirected, add an edge from dest to src
-//     node = newAdjListNode(src);
-//     node->next = graph->array[dest];
-//     graph->array[dest] = node;
-// }
-//
-//// Function to print the adjacency list
-// void printGraph(struct Graph* graph)
-//{
-//     for (int i = 0; i < graph->V; i++) {
-//         printf("%d:", i);
-//         for (struct AdjListNode* cur = graph->array[i]; cur; cur = cur->next) {
-//             printf(" %d", cur->dest);
-//         }
-//         printf("\n");
+//     if (queue == NULL || visited == NULL) {
+//         free(queue);
+//         free(visited);
+//         return;
 //     }
+//
+//     int front = 0;
+//     int rear = 0;
+//
+//     queue[rear++] = start;
+//     visited[start] = true;
+//
+//     while (front < rear) {
+//         int vertex = queue[front++];
+//         printf("%d ", vertex);
+//
+//         Node* current = graph->adj[vertex];
+//
+//         while (current != NULL) {
+//             int nextVertex = current->vertex;
+//
+//             if (!visited[nextVertex]) {
+//                 visited[nextVertex] = true;
+//                 queue[rear++] = nextVertex;
+//             }
+//
+//             current = current->next;
+//         }
+//     }
+//
+//     free(queue);
+//     free(visited);
 // }
-//
-// int main()
-//{
-//     int V = 5;
-//     struct Graph* graph = createGraph(V);
-//
-//     addEdge(graph, 0, 1);
-//     addEdge(graph, 0, 4);
-//     addEdge(graph, 1, 2);
-//     addEdge(graph, 1, 3);
-//     addEdge(graph, 1, 4);
-//     addEdge(graph, 2, 3);
-//     addEdge(graph, 3, 4);
-//
-//     printf("Adjacency list representation:\n");
-//     printGraph(graph);
-//
-//     return 0;
-// }
+void al_destroy(ALGraph* graph)
+{
+    if (graph == NULL) {
+        return;
+    }
+    for (size_t i = 0; i < graph->vertices; i++) {
+        ALNode* current = graph->list[i];
+
+        while (current != NULL) {
+            ALNode* next = current->next;
+            free(current);
+            current = next;
+        }
+    }
+    free(graph->list);
+    free(graph);
+}
