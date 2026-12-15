@@ -17,7 +17,7 @@ struct SeparateChainingHashTable {
     SCNode** buckets;
     size_t capacity;
     size_t size;
-    float threshold;
+    double threshold;
 };
 SCSet* sc_create(void)
 {
@@ -73,7 +73,7 @@ static bool ensure_capacity(SCSet* table)
     if (table == NULL) {
         return false;
     }
-    float load_factor = (float)table->size / (float)table->capacity;
+    double load_factor = (double)table->size / (double)table->capacity;
     if (load_factor < table->threshold) {
         return true;
     }

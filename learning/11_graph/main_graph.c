@@ -4,40 +4,62 @@
 
 void am_test(void)
 {
-    size_t vertices = 4;
+    size_t vertex_count = 4;
     bool is_directed = true;
-    AMGraph* graph = am_create(vertices, is_directed);
+
+    AMGraph* graph = am_create(vertex_count, is_directed);
     if (graph == NULL) {
         return;
     }
     am_add_edge(graph, 0, 1);
-    // am_add_edge(graph, 0, 2);
-    am_add_edge(graph, 1, 2);
-    // am_add_edge(graph, 2, 3);
-    am_add_edge(graph, 3, 2);
 
+    size_t edges[][2] = {
+        { 0, 2 },
+        { 1, 2 },
+        { 3, 2 }
+    };
+    size_t edge_count = sizeof(edges) / sizeof(edges[0]);
+
+    for (size_t i = 0; i < edge_count; i++) {
+        if (am_add_edge(graph, edges[i][0], edges[i][1]) == false) {
+            break;
+        }
+    }
     am_print(graph);
-
     am_bfs(graph, 0);
 
     am_destroy(graph);
 }
 void al_test(void)
 {
-    size_t vertices = 5;
-    ALGraph* graph = al_create(vertices, false);
+    size_t vertex_count = 5;
+    bool is_directed = true;
 
+    ALGraph* graph = al_create(vertex_count, is_directed);
+    if (graph == NULL) {
+        return;
+    }
     al_add_edge(graph, 0, 1);
-    al_add_edge(graph, 0, 4);
-    al_add_edge(graph, 1, 2);
-    al_add_edge(graph, 1, 3);
-    al_add_edge(graph, 1, 4);
-    al_add_edge(graph, 2, 3);
-    al_add_edge(graph, 3, 4);
 
+    size_t edges[][2] = {
+        { 0, 4 },
+        { 1, 2 },
+        { 1, 3 },
+        { 1, 4 },
+        { 2, 3 },
+        { 3, 4 }
+    };
+    size_t edge_count = sizeof(edges) / sizeof(edges[0]);
+
+    for (size_t i = 0; i < edge_count; i++) {
+        if (al_add_edge(graph, edges[i][0], edges[i][1]) == false) {
+            break;
+        }
+    }
     al_print(graph);
+    // al_bfs(graph, 0);
 
-    return 0;
+    al_destroy(graph);
 }
 int main(void)
 {

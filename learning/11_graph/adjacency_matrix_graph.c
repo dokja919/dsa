@@ -5,23 +5,26 @@
 
 struct AdjacencyMatrixGraph {
     bool** matrix;
-    size_t vertices;
+    size_t vertex_count;
     bool is_directed;
 };
 
-AMGraph* am_create(size_t vertices, bool is_directed)
+AMGraph* am_create(size_t vertex_count, bool is_directed)
 {
-    if (vertices == 0) {
+    if (vertex_count == 0) {
         return NULL;
     }
     AMGraph* graph = malloc(sizeof(*graph));
-    graph->matrix = malloc(vertices * sizeof(*graph->matrix));
-    if (graph == NULL || graph->matrix == NULL) {
+    if (graph == NULL) {
+        return NULL;
+    }
+    graph->matrix = malloc(vertex_count * sizeof(*graph->matrix));
+    if (graph->matrix == NULL) {
         free(graph);
         return NULL;
     }
-    for (size_t i = 0; i < vertices; i++) {
-        graph->matrix[i] = calloc(vertices, sizeof(**graph->matrix));
+    for (size_t i = 0; i < vertex_count; i++) {
+        graph->matrix[i] = calloc(vertex_count, sizeof(**graph->matrix));
 
         if (graph->matrix[i] == NULL) {
             for (size_t j = 0; j < i; j++) {
@@ -32,26 +35,16 @@ AMGraph* am_create(size_t vertices, bool is_directed)
             return NULL;
         }
     }
-    graph->vertices = vertices;
+    graph->vertex_count = vertex_count;
     graph->is_directed = is_directed;
 
     return graph;
 }
-// void addVertex(char label)
-//{
-//     struct Vertex* vertex =
-//         (struct Vertex*)malloc(sizeof(struct Vertex));
-//     vertex->label = label;
-//     vertex->visited = false;
-//     lstVertices[vertexCount++] = vertex;
-// }
 // void addVertex(GraphAdjMat* graph, int val)
 //{
 //    if (graph->size == MAX_SIZE) {
-//        fprintf(stderr, "그래프의 정점 수가 최댓값에 도달함\n");
 //        return;
 //    }
-//    // n번째 정점을 추가하고 n번째 행과 열을 0으로 초기화
 //    int n = graph->size;
 //    graph->vertices[n] = val;
 //    for (int i = 0; i <= n; i++) {
@@ -59,25 +52,19 @@ AMGraph* am_create(size_t vertices, bool is_directed)
 //    }
 //    graph->size++;
 //}
-//
-///* 정점 삭제 */
 // void removeVertex(GraphAdjMat* graph, int index)
 //{
 //     if (index < 0 || index >= graph->size) {
-//         fprintf(stderr, "정점 인덱스가 범위를 벗어남\n");
 //         return;
 //     }
-//     // 정점 리스트에서 인덱스가 index인 정점 삭제
 //     for (int i = index; i < graph->size - 1; i++) {
 //         graph->vertices[i] = graph->vertices[i + 1];
 //     }
-//     // 인접 행렬에서 인덱스가 index인 행 삭제
 //     for (int i = index; i < graph->size - 1; i++) {
 //         for (int j = 0; j < graph->size; j++) {
 //             graph->adjMat[i][j] = graph->adjMat[i + 1][j];
 //         }
 //     }
-//     // 인접 행렬에서 인덱스가 index인 열 삭제
 //     for (int i = 0; i < graph->size; i++) {
 //         for (int j = index; j < graph->size - 1; j++) {
 //             graph->adjMat[i][j] = graph->adjMat[i][j + 1];
@@ -87,7 +74,7 @@ AMGraph* am_create(size_t vertices, bool is_directed)
 // }
 bool am_add_edge(AMGraph* graph, size_t u, size_t v)
 {
-    if (graph == NULL || u >= graph->vertices || v >= graph->vertices) {
+    if (graph == NULL || u >= graph->vertex_count || v >= graph->vertex_count) {
         return false;
     }
     graph->matrix[u][v] = true;
@@ -98,7 +85,7 @@ bool am_add_edge(AMGraph* graph, size_t u, size_t v)
 }
 bool am_remove_edge(AMGraph* graph, size_t u, size_t v)
 {
-    if (graph == NULL || u >= graph->vertices || v >= graph->vertices) {
+    if (graph == NULL || u >= graph->vertex_count || v >= graph->vertex_count) {
         return false;
     }
     graph->matrix[u][v] = 0;
@@ -112,8 +99,8 @@ void am_print(AMGraph* graph)
     }
     printf("Adjacency Matrix:\n");
 
-    for (size_t i = 0; i < graph->vertices; i++) {
-        for (size_t j = 0; j < graph->vertices; j++) {
+    for (size_t i = 0; i < graph->vertex_count; i++) {
+        for (size_t j = 0; j < graph->vertex_count; j++) {
             printf("%d ", graph->matrix[i][j]);
         }
         printf("\n");
@@ -121,11 +108,11 @@ void am_print(AMGraph* graph)
 }
 void am_bfs(AMGraph* graph, size_t start)
 {
-    if (graph == NULL || start >= graph->vertices) {
+    if (graph == NULL || start >= graph->vertex_count) {
         return;
     }
-    size_t* queue = malloc(graph->vertices * sizeof(*queue));
-    bool* visited = calloc(graph->vertices, sizeof(*visited));
+    size_t* queue = malloc(graph->vertex_count * sizeof(*queue));
+    bool* visited = calloc(graph->vertex_count, sizeof(*visited));
     if (queue == NULL || visited == NULL) {
         free(queue);
         free(visited);
@@ -142,7 +129,7 @@ void am_bfs(AMGraph* graph, size_t start)
         size_t current = queue[front++];
         printf("%zu -> ", current);
 
-        for (size_t i = 0; i < graph->vertices; i++) {
+        for (size_t i = 0; i < graph->vertex_count; i++) {
             if (graph->matrix[current][i] == true && visited[i] == false) {
                 visited[i] = true;
                 queue[rear++] = i;
@@ -158,7 +145,7 @@ void am_destroy(AMGraph* graph)
     if (graph == NULL) {
         return;
     }
-    for (size_t i = 0; i < graph->vertices; i++) {
+    for (size_t i = 0; i < graph->vertex_count; i++) {
         free(graph->matrix[i]);
     }
     free(graph->matrix);

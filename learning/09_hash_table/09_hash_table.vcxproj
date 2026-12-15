@@ -27,6 +27,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="d_h_hash_table.h" />
+    <ClInclude Include="hash_table_common.h" />
     <ClInclude Include="l_p_hash_table.h" />
     <ClInclude Include="q_p_hash_table.h" />
     <ClInclude Include="s_c_hash_table.h" />

@@ -4,6 +4,9 @@
 #include <stdbool.h>
 #include <stddef.h>
 
+// typedef struct {
+//     int key;
+// } AMVertex;
 typedef struct AdjacencyMatrixGraph AMGraph;
 
 AMGraph* am_create(size_t size, bool is_directed);

@@ -25,7 +25,7 @@ struct DoubleHashingHashTable {
     size_t capacity;
     size_t size;
     size_t used;
-    float threshold;
+    double threshold;
 };
 
 DHSet* dh_create(void)
@@ -125,12 +125,12 @@ static bool ensure_capacity(DHSet* table)
     if (table == NULL) {
         return false;
     }
-    float used_load_factor = (float)table->used / (float)table->capacity;
+    double used_load_factor = (double)table->used / (double)table->capacity;
     if (used_load_factor < table->threshold) {
         return true;
     }
     size_t new_capacity = table->capacity;
-    float load_factor = (float)table->size / (float)table->capacity;
+    double load_factor = (double)table->size / (double)table->capacity;
 
     if (load_factor >= table->threshold) {
         new_capacity = next_prime(table->capacity * 2);
