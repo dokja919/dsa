@@ -40,31 +40,58 @@ static ALNode* node_create(size_t vertex)
 
     return new_node;
 }
+static bool has_adjacent_vertex(ALNode* head, size_t vertex)
+{
+    for (ALNode* current = head; current != NULL; current = current->next) {
+        if (current->vertex == vertex) {
+            return true;
+        }
+    }
+    return false;
+}
 bool al_add_edge(ALGraph* graph, size_t u, size_t v)
 {
     if (graph == NULL || u >= graph->vertex_count || v >= graph->vertex_count) {
+        return false;
+    }
+    if (has_adjacent_vertex(graph->heads[u], v)) {
         return false;
     }
     ALNode* new_node = node_create(v);
     if (new_node == NULL) {
         return false;
     }
+    ALNode* reverse_node = NULL;
+    if (graph->is_directed == false && u != v) {
+        reverse_node = node_create(u);
+
+        if (reverse_node == NULL) {
+            free(new_node);
+            return false;
+        }
+    }
     new_node->next = graph->heads[u];
     graph->heads[u] = new_node;
 
-    if (graph->is_directed == false) {
-        new_node = node_create(u);
-        if (new_node == NULL) {
-            return false;
-        }
-        new_node->next = graph->heads[v];
-        graph->heads[v] = new_node;
+    if (reverse_node != NULL) {
+        reverse_node->next = graph->heads[v];
+        graph->heads[v] = reverse_node;
     }
     return true;
 }
-// bool al_remove_edge(ALGraph* graph, size_t u, size_t v)
+// static ALNode* remove_adjacent_vertex(ALNode* head, size_t vertex, bool* removed)
 //{
+//     return NULL;
 // }
+bool al_remove_edge(ALGraph* graph, size_t u, size_t v)
+{
+    if (graph == NULL || u >= graph->vertex_count || v >= graph->vertex_count) {
+        return false;
+    }
+    ALNode* prev = NULL;
+    ALNode* current = graph->heads[u];
+    for ()
+}
 void al_print(ALGraph* graph)
 {
     if (graph == NULL) {

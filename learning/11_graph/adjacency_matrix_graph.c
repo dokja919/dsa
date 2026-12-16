@@ -88,8 +88,11 @@ bool am_remove_edge(AMGraph* graph, size_t u, size_t v)
     if (graph == NULL || u >= graph->vertex_count || v >= graph->vertex_count) {
         return false;
     }
-    graph->matrix[u][v] = 0;
+    graph->matrix[u][v] = false;
 
+    if (graph->is_directed == false) {
+        graph->matrix[v][u] = false;
+    }
     return true;
 }
 void am_print(AMGraph* graph)
