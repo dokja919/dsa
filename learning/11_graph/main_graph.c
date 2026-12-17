@@ -2,11 +2,11 @@
 #include "adjacency_matrix_graph.h"
 #include <stddef.h>
 
+static size_t vertex_count = 5;
+static bool is_directed = true;
+
 void am_test(void)
 {
-    size_t vertex_count = 4;
-    bool is_directed = true;
-
     AMGraph* graph = am_create(vertex_count, is_directed);
     if (graph == NULL) {
         return;
@@ -32,8 +32,6 @@ void am_test(void)
 }
 void al_test(void)
 {
-    size_t vertex_count = 5;
-    bool is_directed = true;
 
     ALGraph* graph = al_create(vertex_count, is_directed);
     if (graph == NULL) {
@@ -57,7 +55,7 @@ void al_test(void)
         }
     }
     al_print(graph);
-    // al_bfs(graph, 0);
+    al_bfs(graph, 0);
 
     al_destroy(graph);
 }

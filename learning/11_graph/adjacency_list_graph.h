@@ -9,10 +9,10 @@
 // } ALVertex;
 typedef struct AdjacencyListGraph ALGraph;
 
-ALGraph* al_create(size_t size, bool is_directed);
+ALGraph* al_create(size_t vertex_count, bool is_directed);
 void al_destroy(ALGraph* graph);
-bool al_add_edge(ALGraph* graph, size_t u, size_t v);
-bool al_remove_edge(ALGraph* graph, size_t u, size_t v);
+bool al_add_edge(ALGraph* graph, size_t vertex_1, size_t vertex_2);
+bool al_remove_edge(ALGraph* graph, size_t vertex_1, size_t vertex_2);
 void al_print(ALGraph* graph);
 void al_bfs(ALGraph* graph, size_t start);
 

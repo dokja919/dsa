@@ -11,12 +11,12 @@ struct AdjacencyMatrixGraph {
 
 AMGraph* am_create(size_t vertex_count, bool is_directed)
 {
-    if (vertex_count == 0) {
-        return NULL;
-    }
     AMGraph* graph = malloc(sizeof(*graph));
     if (graph == NULL) {
         return NULL;
+    }
+    if (vertex_count == 0) {
+        vertex_count = 1;
     }
     graph->matrix = malloc(vertex_count * sizeof(*graph->matrix));
     if (graph->matrix == NULL) {
@@ -72,26 +72,26 @@ AMGraph* am_create(size_t vertex_count, bool is_directed)
 //     }
 //     graph->size--;
 // }
-bool am_add_edge(AMGraph* graph, size_t u, size_t v)
+bool am_add_edge(AMGraph* graph, size_t vertex_1, size_t vertex_2)
 {
-    if (graph == NULL || u >= graph->vertex_count || v >= graph->vertex_count) {
+    if (graph == NULL || vertex_1 >= graph->vertex_count || vertex_2 >= graph->vertex_count) {
         return false;
     }
-    graph->matrix[u][v] = true;
+    graph->matrix[vertex_1][vertex_2] = true;
     if (graph->is_directed == false) {
-        graph->matrix[v][u] = true;
+        graph->matrix[vertex_2][vertex_1] = true;
     }
     return true;
 }
-bool am_remove_edge(AMGraph* graph, size_t u, size_t v)
+bool am_remove_edge(AMGraph* graph, size_t vertex_1, size_t vertex_2)
 {
-    if (graph == NULL || u >= graph->vertex_count || v >= graph->vertex_count) {
+    if (graph == NULL || vertex_1 >= graph->vertex_count || vertex_2 >= graph->vertex_count) {
         return false;
     }
-    graph->matrix[u][v] = false;
+    graph->matrix[vertex_1][vertex_2] = false;
 
     if (graph->is_directed == false) {
-        graph->matrix[v][u] = false;
+        graph->matrix[vertex_2][vertex_1] = false;
     }
     return true;
 }
@@ -129,13 +129,13 @@ void am_bfs(AMGraph* graph, size_t start)
     printf("\nBFS Traversal\n");
 
     while (front < rear) {
-        size_t current = queue[front++];
-        printf("%zu -> ", current);
+        size_t index = queue[front++];
+        printf("%zu -> ", index);
 
-        for (size_t i = 0; i < graph->vertex_count; i++) {
-            if (graph->matrix[current][i] == true && visited[i] == false) {
-                visited[i] = true;
-                queue[rear++] = i;
+        for (size_t neighbor = 0; neighbor < graph->vertex_count; neighbor++) {
+            if (graph->matrix[index][neighbor] == true && visited[neighbor] == false) {
+                visited[neighbor] = true;
+                queue[rear++] = neighbor;
             }
         }
     }

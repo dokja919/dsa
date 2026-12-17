@@ -9,7 +9,7 @@
 // } AMVertex;
 typedef struct AdjacencyMatrixGraph AMGraph;
 
-AMGraph* am_create(size_t size, bool is_directed);
+AMGraph* am_create(size_t vertex_count, bool is_directed);
 void am_destroy(AMGraph* graph);
 bool am_add_edge(AMGraph* graph, size_t u, size_t v);
 bool am_remove_edge(AMGraph* graph, size_t u, size_t v);
