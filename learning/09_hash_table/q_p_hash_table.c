@@ -8,19 +8,8 @@ enum {
     QP_INITIAL_CAPACITY = 11
 };
 
-typedef enum {
-    SLOT_EMPTY,
-    SLOT_OCCUPIED,
-    SLOT_DELETED
-} QPState;
-
-typedef struct {
-    QPItem data;
-    QPState state;
-} QPSlot;
-
 struct QuadraticProbingHashTable {
-    QPSlot* slots;
+    Slot* slots;
     size_t capacity;
     size_t size;
     size_t used;
@@ -59,7 +48,7 @@ static size_t probe_count(size_t capacity)
 {
     return capacity / 2 + 1;
 }
-bool qp_search(QPSet* table, int key, size_t* index_out, QPItem* data_out)
+bool qp_search(QPSet* table, int key, size_t* index_out, Item* data_out)
 {
     if (table == NULL) {
         return false;
@@ -70,7 +59,7 @@ bool qp_search(QPSet* table, int key, size_t* index_out, QPItem* data_out)
     for (size_t i = 0; i < n; ++i) {
         size_t offset = i;
         size_t index = (initial + i * offset) % table->capacity;
-        QPSlot* target = &table->slots[index];
+        Slot* target = &table->slots[index];
 
         if (target->state == SLOT_EMPTY) {
             return false;
@@ -130,7 +119,7 @@ static bool ensure_capacity(QPSet* table)
     if (load_factor >= table->threshold) {
         new_capacity = next_prime(table->capacity * 2);
     }
-    QPSlot* new_slots = calloc(new_capacity, sizeof(*new_slots));
+    Slot* new_slots = calloc(new_capacity, sizeof(*new_slots));
     if (new_slots == NULL) {
         return false;
     }
@@ -138,7 +127,7 @@ static bool ensure_capacity(QPSet* table)
 
     for (size_t old_index = 0; old_index < table->capacity; old_index++) {
 
-        QPSlot* current = &table->slots[old_index];
+        Slot* current = &table->slots[old_index];
 
         if (current->state != SLOT_OCCUPIED) {
             continue;
@@ -168,7 +157,7 @@ static bool ensure_capacity(QPSet* table)
 
     return true;
 }
-bool qp_insert(QPSet* table, QPItem data)
+bool qp_insert(QPSet* table, Item data)
 {
     if (table == NULL) {
         return false;
@@ -187,7 +176,7 @@ bool qp_insert(QPSet* table, QPItem data)
     for (size_t i = 0; i < n; ++i) {
         size_t offset = i;
         index = (initial + i * offset) % table->capacity;
-        QPSlot* slot = &table->slots[index];
+        Slot* slot = &table->slots[index];
 
         if (slot->state != SLOT_OCCUPIED) {
             slot->data = data;
@@ -202,12 +191,12 @@ bool qp_insert(QPSet* table, QPItem data)
     }
     return false;
 }
-bool qp_delete_at(QPSet* table, size_t index, QPItem* data_out)
+bool qp_delete_at(QPSet* table, size_t index, Item* data_out)
 {
     if (table == NULL || index >= table->capacity) {
         return false;
     }
-    QPSlot* target = &table->slots[index];
+    Slot* target = &table->slots[index];
     if (target->state != SLOT_OCCUPIED) {
         return false;
     }
@@ -219,7 +208,7 @@ bool qp_delete_at(QPSet* table, size_t index, QPItem* data_out)
 
     return true;
 }
-bool qp_delete(QPSet* table, int key, QPItem* data_out)
+bool qp_delete(QPSet* table, int key, Item* data_out)
 {
     if (table == NULL) {
         return false;

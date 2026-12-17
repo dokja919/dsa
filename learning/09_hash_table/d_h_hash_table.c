@@ -9,19 +9,8 @@ enum {
     DH_INITIAL_CAPACITY = 11
 };
 
-typedef enum {
-    SLOT_EMPTY,
-    SLOT_OCCUPIED,
-    SLOT_DELETED
-} DHState;
-
-typedef struct {
-    DHItem data;
-    DHState state;
-} DHSlot;
-
 struct DoubleHashingHashTable {
-    DHSlot* slots;
+    Slot* slots;
     size_t capacity;
     size_t size;
     size_t used;
@@ -64,7 +53,7 @@ static size_t hash2(int key, size_t capacity)
 {
     return 1 + normalize_key(key, capacity - 1);
 }
-bool dh_search(DHSet* table, int key, size_t* index_out, DHItem* data_out)
+bool dh_search(DHSet* table, int key, size_t* index_out, Item* data_out)
 {
     if (table == NULL) {
         return false;
@@ -74,7 +63,7 @@ bool dh_search(DHSet* table, int key, size_t* index_out, DHItem* data_out)
 
     for (size_t i = 0; i < table->capacity; i++) {
         size_t index = (initial + i * offset) % table->capacity;
-        DHSlot* target = &table->slots[index];
+        Slot* target = &table->slots[index];
 
         if (target->state == SLOT_EMPTY) {
             return false;
@@ -135,13 +124,13 @@ static bool ensure_capacity(DHSet* table)
     if (load_factor >= table->threshold) {
         new_capacity = next_prime(table->capacity * 2);
     }
-    DHSlot* new_slots = calloc(new_capacity, sizeof(*new_slots));
+    Slot* new_slots = calloc(new_capacity, sizeof(*new_slots));
     if (new_slots == NULL) {
         return false;
     }
     for (size_t old_index = 0; old_index < table->capacity; old_index++) {
 
-        DHSlot* current = &table->slots[old_index];
+        Slot* current = &table->slots[old_index];
 
         if (current->state != SLOT_OCCUPIED) {
             continue;
@@ -165,7 +154,7 @@ static bool ensure_capacity(DHSet* table)
 
     return true;
 }
-bool dh_insert(DHSet* table, DHItem data)
+bool dh_insert(DHSet* table, Item data)
 {
     if (table == NULL) {
         return false;
@@ -183,7 +172,7 @@ bool dh_insert(DHSet* table, DHItem data)
 
     for (size_t i = 0; i < table->capacity; i++) {
         index = (initial + i * offset) % table->capacity;
-        DHSlot* slot = &table->slots[index];
+        Slot* slot = &table->slots[index];
 
         if (slot->state != SLOT_OCCUPIED) {
             slot->data = data;
@@ -198,12 +187,12 @@ bool dh_insert(DHSet* table, DHItem data)
     }
     return false;
 }
-bool dh_delete_at(DHSet* table, size_t index, DHItem* data_out)
+bool dh_delete_at(DHSet* table, size_t index, Item* data_out)
 {
     if (table == NULL || index >= table->capacity) {
         return false;
     }
-    DHSlot* target = &table->slots[index];
+    Slot* target = &table->slots[index];
     if (target->state != SLOT_OCCUPIED) {
         return false;
     }
@@ -215,7 +204,7 @@ bool dh_delete_at(DHSet* table, size_t index, DHItem* data_out)
 
     return true;
 }
-bool dh_delete(DHSet* table, int key, DHItem* data_out)
+bool dh_delete(DHSet* table, int key, Item* data_out)
 {
     if (table == NULL) {
         return false;

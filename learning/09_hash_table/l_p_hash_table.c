@@ -9,19 +9,8 @@ enum {
     LP_INITIAL_CAPACITY = 8 // 16
 };
 
-typedef enum {
-    SLOT_EMPTY,
-    SLOT_OCCUPIED,
-    SLOT_DELETED
-} LPState;
-
-typedef struct {
-    LPItem data;
-    LPState state;
-} LPSlot;
-
 struct LinearProbingHashTable {
-    LPSlot* slots;
+    Slot* slots;
     size_t capacity;
     size_t size;
     size_t used;
@@ -56,7 +45,7 @@ static size_t hash1(int key, size_t capacity)
 {
     return (size_t)key % capacity;
 }
-bool lp_search(LPSet* table, int key, size_t* index_out, LPItem* data_out)
+bool lp_search(LPSet* table, int key, size_t* index_out, Item* data_out)
 {
     if (table == NULL) {
         return false;
@@ -66,7 +55,7 @@ bool lp_search(LPSet* table, int key, size_t* index_out, LPItem* data_out)
 
     for (size_t i = 0; i < table->capacity; i++) {
         size_t index = (initial + i * offset) % table->capacity;
-        LPSlot* target = &table->slots[index];
+        Slot* target = &table->slots[index];
 
         if (target->state == SLOT_EMPTY) {
             return false;
@@ -98,13 +87,13 @@ static bool ensure_capacity(LPSet* table)
     if (load_factor >= table->threshold) {
         new_capacity *= 2;
     }
-    LPSlot* new_slots = calloc(new_capacity, sizeof(*new_slots));
+    Slot* new_slots = calloc(new_capacity, sizeof(*new_slots));
     if (new_slots == NULL) {
         return false;
     }
     for (size_t old_index = 0; old_index < table->capacity; old_index++) {
 
-        LPSlot* current = &table->slots[old_index];
+        Slot* current = &table->slots[old_index];
 
         if (current->state != SLOT_OCCUPIED) {
             continue;
@@ -128,7 +117,7 @@ static bool ensure_capacity(LPSet* table)
 
     return true;
 }
-bool lp_insert(LPSet* table, LPItem data)
+bool lp_insert(LPSet* table, Item data)
 {
     if (table == NULL) {
         return false;
@@ -146,7 +135,7 @@ bool lp_insert(LPSet* table, LPItem data)
 
     for (size_t i = 0; i < table->capacity; i++) {
         index = (initial + i * offset) % table->capacity;
-        LPSlot* slot = &table->slots[index];
+        Slot* slot = &table->slots[index];
 
         if (slot->state != SLOT_OCCUPIED) {
             slot->data = data;
@@ -161,12 +150,12 @@ bool lp_insert(LPSet* table, LPItem data)
     }
     return false;
 }
-bool lp_delete_at(LPSet* table, size_t index, LPItem* data_out)
+bool lp_delete_at(LPSet* table, size_t index, Item* data_out)
 {
     if (table == NULL || index >= table->capacity) {
         return false;
     }
-    LPSlot* target = &table->slots[index];
+    Slot* target = &table->slots[index];
     if (target->state != SLOT_OCCUPIED) {
         return false;
     }
@@ -178,7 +167,7 @@ bool lp_delete_at(LPSet* table, size_t index, LPItem* data_out)
 
     return true;
 }
-bool lp_delete(LPSet* table, int key, LPItem* data_out)
+bool lp_delete(LPSet* table, int key, Item* data_out)
 {
     if (table == NULL) {
         return false;

@@ -40,7 +40,7 @@ static ALNode* node_create(size_t vertex)
 
     return new_node;
 }
-static bool has_adjacent_vertex(ALNode* head, size_t vertex)
+static bool has_directed_edge(ALNode* head, size_t vertex)
 {
     for (ALNode* current = head; current != NULL; current = current->next) {
         if (current->vertex == vertex) {
@@ -54,7 +54,7 @@ bool al_add_edge(ALGraph* graph, size_t u, size_t v)
     if (graph == NULL || u >= graph->vertex_count || v >= graph->vertex_count) {
         return false;
     }
-    if (has_adjacent_vertex(graph->heads[u], v)) {
+    if (has_directed_edge(graph->heads[u], v)) {
         return false;
     }
     ALNode* new_node = node_create(v);
@@ -79,18 +79,45 @@ bool al_add_edge(ALGraph* graph, size_t u, size_t v)
     }
     return true;
 }
-// static ALNode* remove_adjacent_vertex(ALNode* head, size_t vertex, bool* removed)
-//{
-//     return NULL;
-// }
+static bool remove_directed_edge(ALNode** head, size_t vertex)
+{
+    if (head == NULL || *head == NULL) {
+        return false;
+    }
+    ALNode* prev = NULL;
+    ALNode* current = *head;
+
+    while (current != NULL) {
+        if (current->vertex == vertex) {
+            break;
+        }
+        prev = current;
+        current = current->next;
+    }
+    if (current == NULL) {
+        return false;
+    }
+    if (prev == NULL) {
+        *head = current->next;
+    } else {
+        prev->next = current->next;
+    }
+    free(current);
+
+    return true;
+}
 bool al_remove_edge(ALGraph* graph, size_t u, size_t v)
 {
     if (graph == NULL || u >= graph->vertex_count || v >= graph->vertex_count) {
         return false;
     }
-    ALNode* prev = NULL;
-    ALNode* current = graph->heads[u];
-    for ()
+    if (remove_directed_edge(&graph->heads[u], v) == false) {
+        return false;
+    }
+    if (graph->is_directed == false && u != v) {
+        remove_directed_edge(&graph->heads[v], u);
+    }
+    return true;
 }
 void al_print(ALGraph* graph)
 {
@@ -107,7 +134,7 @@ void al_print(ALGraph* graph)
         printf("\n");
     }
 }
-// void BFS(Graph* graph, int start)
+// void BFS(ALGraph* graph, size_t start)
 //{
 //     int* queue = malloc(graph->vertexCount * sizeof(int));
 //     bool* visited = calloc(graph->vertexCount, sizeof(bool));

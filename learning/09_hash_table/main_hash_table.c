@@ -13,12 +13,12 @@ void sc_test(void)
     if (table == NULL) {
         return;
     }
-    SCItem data;
+    Item data;
 
     printf("=== Separate Chaining Hash Table ===\n");
 
     for (size_t i = 0; i < size; ++i) {
-        SCItem item = { .key = keys[i] };
+        Item item = { .key = keys[i] };
         bool inserted = sc_insert(table, item);
         printf("Insert key %d: %s\n", keys[i], inserted ? "PASS" : "FAIL");
 
@@ -66,7 +66,7 @@ void lp_test(void)
         return;
     }
     size_t index;
-    LPItem data;
+    Item data;
 
     for (size_t i = 0; i < size; i++) {
         data.key = keys[i];
@@ -101,13 +101,13 @@ void qp_test(void)
         printf("Quadratic Probing: create failed.\n");
         return;
     }
-    QPItem data;
+    Item data;
     size_t index = 0;
 
     printf("\n=== Quadratic Probing Hash Table ===\n");
     printf("--- Insert ---\n");
     for (size_t i = 0; i < size; ++i) {
-        QPItem item = { .key = keys[i] };
+        Item item = { .key = keys[i] };
         printf("%s %d: %s\n", "Insert key", keys[i], qp_insert(table, item) ? "PASS" : "FAIL");
     }
 
@@ -137,7 +137,7 @@ void dh_test(void)
         return;
     }
     size_t index;
-    DHItem data;
+    Item data;
 
     for (size_t i = 0; i < size; i++) {
         data.key = keys[i];

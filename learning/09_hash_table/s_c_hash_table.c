@@ -8,7 +8,7 @@ enum {
 };
 
 typedef struct SCNode {
-    SCItem data;
+    Item data;
     struct SCNode* prev;
     struct SCNode* next;
 } SCNode;
@@ -52,7 +52,7 @@ void sc_destroy(SCSet* table)
     free(table->buckets);
     free(table);
 }
-static SCNode* node_create(SCItem data)
+static SCNode* node_create(Item data)
 {
     SCNode* new_node = malloc(sizeof(*new_node));
     if (new_node == NULL) {
@@ -106,7 +106,7 @@ static bool ensure_capacity(SCSet* table)
 
     return true;
 }
-bool sc_insert(SCSet* table, SCItem data)
+bool sc_insert(SCSet* table, Item data)
 {
     if (table == NULL) {
         return false;
@@ -141,7 +141,7 @@ bool sc_insert(SCSet* table, SCItem data)
 
     return true;
 }
-bool sc_search(SCSet* table, int key, SCIter* iter_out, SCItem* data_out)
+bool sc_search(SCSet* table, int key, SCIter* iter_out, Item* data_out)
 {
     if (iter_out != NULL) {
         *iter_out = NULL;
@@ -179,7 +179,7 @@ static void node_unlink(SCSet* table, size_t index, SCNode* node)
         node->next->prev = node->prev;
     }
 }
-bool sc_delete(SCSet* table, int key, SCItem* data_out)
+bool sc_delete(SCSet* table, int key, Item* data_out)
 {
     if (table == NULL) {
         return false;
@@ -204,7 +204,7 @@ bool sc_delete(SCSet* table, int key, SCItem* data_out)
     }
     return false;
 }
-bool sc_delete_iter(SCSet* table, SCIter target, SCItem* data_out)
+bool sc_delete_iter(SCSet* table, SCIter target, Item* data_out)
 {
     if (table == NULL || target == NULL) {
         return false;
