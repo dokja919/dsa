@@ -129,11 +129,11 @@ void am_bfs(AMGraph* graph, size_t start)
     printf("\nBFS Traversal\n");
 
     while (front < rear) {
-        size_t index = queue[front++];
-        printf("%zu -> ", index);
+        size_t vertex = queue[front++];
+        printf("%zu -> ", vertex);
 
         for (size_t neighbor = 0; neighbor < graph->vertex_count; neighbor++) {
-            if (graph->matrix[index][neighbor] == true && visited[neighbor] == false) {
+            if (graph->matrix[vertex][neighbor] == true && visited[neighbor] == false) {
                 visited[neighbor] = true;
                 queue[rear++] = neighbor;
             }
@@ -141,6 +141,32 @@ void am_bfs(AMGraph* graph, size_t start)
     }
     printf("\n");
     free(queue);
+    free(visited);
+}
+static void am_dfs_visit(AMGraph* graph, size_t vertex, bool* visited)
+{
+    visited[vertex] = true;
+    printf("%zu -> ", vertex);
+
+    for (size_t neighbor = 0; neighbor < graph->vertex_count; neighbor++) {
+        if (graph->matrix[vertex][neighbor] && visited[neighbor] == false) {
+            am_dfs_visit(graph, neighbor, visited);
+        }
+    }
+}
+void am_dfs(AMGraph* graph, size_t start)
+{
+    if (graph == NULL || start >= graph->vertex_count) {
+        return;
+    }
+    bool* visited = calloc(graph->vertex_count, sizeof(*visited));
+    if (visited == NULL) {
+        return;
+    }
+    printf("\nDFS Traversal\n");
+    am_dfs_visit(graph, start, visited);
+    printf("\n");
+
     free(visited);
 }
 void am_destroy(AMGraph* graph)

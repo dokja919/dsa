@@ -156,10 +156,10 @@ void al_bfs(ALGraph* graph, size_t start)
     printf("\nBFS Traversal\n");
 
     while (front < rear) {
-        size_t index = queue[front++];
-        printf("%zu -> ", index);
+        size_t vertex = queue[front++];
+        printf("%zu -> ", vertex);
 
-        ALNode* current = graph->heads[index];
+        ALNode* current = graph->heads[vertex];
 
         while (current != NULL) {
             size_t neighbor = current->neighbor;
@@ -173,6 +173,35 @@ void al_bfs(ALGraph* graph, size_t start)
     }
     printf("\n");
     free(queue);
+    free(visited);
+}
+static void al_dfs_visit(ALGraph* graph, size_t vertex, bool* visited)
+{
+    visited[vertex] = true;
+    printf("%zu -> ", vertex);
+
+    for (ALNode* current = graph->heads[vertex];
+         current != NULL;
+         current = current->next) {
+
+        if (visited[current->neighbor] == false) {
+            al_dfs_visit(graph, current->neighbor, visited);
+        }
+    }
+}
+void al_dfs(ALGraph* graph, size_t start)
+{
+    if (graph == NULL || start >= graph->vertex_count) {
+        return;
+    }
+    bool* visited = calloc(graph->vertex_count, sizeof(*visited));
+    if (visited == NULL) {
+        return;
+    }
+    printf("\nDFS Traversal\n");
+    al_dfs_visit(graph, start, visited);
+    printf("\n");
+
     free(visited);
 }
 void al_destroy(ALGraph* graph)

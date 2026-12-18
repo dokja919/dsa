@@ -11,22 +11,22 @@ void am_test(void)
     if (graph == NULL) {
         return;
     }
-    am_add_edge(graph, 0, 1);
-
     size_t edges[][2] = {
+        { 0, 1 },
         { 0, 2 },
-        { 1, 2 },
-        { 3, 2 }
+        { 1, 3 },
+        { 1, 4 },
+        { 2, 4 }
     };
     size_t edge_count = sizeof(edges) / sizeof(edges[0]);
 
     for (size_t i = 0; i < edge_count; i++) {
-        if (am_add_edge(graph, edges[i][0], edges[i][1]) == false) {
-            break;
-        }
+        am_add_edge(graph, edges[i][0], edges[i][1]);
     }
+    am_remove_edge(graph, 1, 4);
     am_print(graph);
     am_bfs(graph, 0);
+    am_dfs(graph, 0);
 
     am_destroy(graph);
 }
@@ -37,25 +37,22 @@ void al_test(void)
     if (graph == NULL) {
         return;
     }
-    al_add_edge(graph, 0, 1);
-
     size_t edges[][2] = {
-        { 0, 4 },
-        { 1, 2 },
+        { 0, 1 },
+        { 0, 2 },
         { 1, 3 },
         { 1, 4 },
-        { 2, 3 },
-        { 3, 4 }
+        { 2, 4 }
     };
     size_t edge_count = sizeof(edges) / sizeof(edges[0]);
 
     for (size_t i = 0; i < edge_count; i++) {
-        if (al_add_edge(graph, edges[i][0], edges[i][1]) == false) {
-            break;
-        }
+        al_add_edge(graph, edges[i][0], edges[i][1]);
     }
+    al_remove_edge(graph, 1, 4);
     al_print(graph);
     al_bfs(graph, 0);
+    al_dfs(graph, 0);
 
     al_destroy(graph);
 }
