@@ -15,15 +15,15 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="disjoint_set.c">
+    <ClCompile Include="disjoint_set_forest.c">
       <Filter>소스 파일</Filter>
     </ClCompile>
-    <ClCompile Include="disjoint_set_main.c">
+    <ClCompile Include="main_disjoint_set.c">
       <Filter>소스 파일</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="disjoint_set.h">
+    <ClInclude Include="disjoint_set_forest.h">
       <Filter>헤더 파일</Filter>
     </ClInclude>
   </ItemGroup>

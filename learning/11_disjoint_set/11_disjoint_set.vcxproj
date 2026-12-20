@@ -123,11 +123,11 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="disjoint_set.c" />
-    <ClCompile Include="disjoint_set_main.c" />
+    <ClCompile Include="disjoint_set_forest.c" />
+    <ClCompile Include="main_disjoint_set.c" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="disjoint_set.h" />
+    <ClInclude Include="disjoint_set_forest.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
