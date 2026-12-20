@@ -1,8 +1,8 @@
 #include "disjoint_set.h"
 
-DisjointSets *DS_CreateSets(int Capacity)
+DisjointSets* DS_CreateSets(int Capacity)
 {
-    DisjointSets *Sets = malloc(sizeof(DisjointSets));
+    DisjointSets* Sets = malloc(sizeof(DisjointSets));
     if (Sets == NULL) {
         return NULL;
     }
@@ -13,18 +13,18 @@ DisjointSets *DS_CreateSets(int Capacity)
     }
     return Sets;
 }
-void DS_CreateSet(DisjointSets *Sets, int Index)
+void DS_CreateSet(DisjointSets* Sets, int Index)
 {
     Sets->Parent[Index] = -1;
 }
-int DS_FindSet(DisjointSets *Sets, int Index)
+int DS_FindSet(DisjointSets* Sets, int Index)
 {
     while (Sets->Parent[Index] != -1) {
         Index = Sets->Parent[Index];
     }
     return Index;
 }
-void DS_UnionSet(DisjointSets *Sets, int Index1, int Index2)
+void DS_UnionSet(DisjointSets* Sets, int Index1, int Index2)
 {
     Index1 = DS_FindSet(Sets, Index1);
     Index2 = DS_FindSet(Sets, Index2);
@@ -33,7 +33,7 @@ void DS_UnionSet(DisjointSets *Sets, int Index1, int Index2)
         Sets->Parent[Index2] = Index1;
     }
 }
-void DS_DestroySets(DisjointSets *Sets)
+void DS_DestroySets(DisjointSets* Sets)
 {
     if (Sets == NULL) {
         return;
