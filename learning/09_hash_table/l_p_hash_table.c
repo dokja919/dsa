@@ -17,9 +17,9 @@ struct LinearProbingHashTable {
     double threshold;
 };
 
-LPSet* lp_create(void)
+LPUnorderedSet* lp_create(void)
 {
-    LPSet* table = calloc(1, sizeof(*table));
+    LPUnorderedSet* table = calloc(1, sizeof(*table));
     if (table == NULL) {
         return NULL;
     }
@@ -33,7 +33,7 @@ LPSet* lp_create(void)
 
     return table;
 }
-void lp_destroy(LPSet* table)
+void lp_destroy(LPUnorderedSet* table)
 {
     if (table == NULL) {
         return;
@@ -45,7 +45,7 @@ static size_t hash1(int key, size_t capacity)
 {
     return (size_t)key % capacity;
 }
-bool lp_search(LPSet* table, int key, size_t* index_out, Item* data_out)
+bool lp_search(LPUnorderedSet* table, int key, size_t* index_out, Item* data_out)
 {
     if (table == NULL) {
         return false;
@@ -73,7 +73,7 @@ bool lp_search(LPSet* table, int key, size_t* index_out, Item* data_out)
     }
     return false;
 }
-static bool ensure_capacity(LPSet* table)
+static bool ensure_capacity(LPUnorderedSet* table)
 {
     if (table == NULL) {
         return false;
@@ -117,7 +117,7 @@ static bool ensure_capacity(LPSet* table)
 
     return true;
 }
-bool lp_insert(LPSet* table, Item data)
+bool lp_insert(LPUnorderedSet* table, Item data)
 {
     if (table == NULL) {
         return false;
@@ -150,7 +150,7 @@ bool lp_insert(LPSet* table, Item data)
     }
     return false;
 }
-bool lp_delete_at(LPSet* table, size_t index, Item* data_out)
+bool lp_delete_at(LPUnorderedSet* table, size_t index, Item* data_out)
 {
     if (table == NULL || index >= table->capacity) {
         return false;
@@ -167,7 +167,7 @@ bool lp_delete_at(LPSet* table, size_t index, Item* data_out)
 
     return true;
 }
-bool lp_delete(LPSet* table, int key, Item* data_out)
+bool lp_delete(LPUnorderedSet* table, int key, Item* data_out)
 {
     if (table == NULL) {
         return false;

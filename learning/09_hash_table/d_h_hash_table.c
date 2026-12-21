@@ -17,9 +17,9 @@ struct DoubleHashingHashTable {
     double threshold;
 };
 
-DHSet* dh_create(void)
+DHUnorderedSet* dh_create(void)
 {
-    DHSet* table = calloc(1, sizeof(*table));
+    DHUnorderedSet* table = calloc(1, sizeof(*table));
     if (table == NULL) {
         return NULL;
     }
@@ -33,7 +33,7 @@ DHSet* dh_create(void)
 
     return table;
 }
-void dh_destroy(DHSet* table)
+void dh_destroy(DHUnorderedSet* table)
 {
     if (table == NULL) {
         return;
@@ -53,7 +53,7 @@ static size_t hash2(int key, size_t capacity)
 {
     return 1 + normalize_key(key, capacity - 1);
 }
-bool dh_search(DHSet* table, int key, size_t* index_out, Item* data_out)
+bool dh_search(DHUnorderedSet* table, int key, size_t* index_out, Item* data_out)
 {
     if (table == NULL) {
         return false;
@@ -109,7 +109,7 @@ static size_t next_prime(size_t value)
     }
     return value;
 }
-static bool ensure_capacity(DHSet* table)
+static bool ensure_capacity(DHUnorderedSet* table)
 {
     if (table == NULL) {
         return false;
@@ -154,7 +154,7 @@ static bool ensure_capacity(DHSet* table)
 
     return true;
 }
-bool dh_insert(DHSet* table, Item data)
+bool dh_insert(DHUnorderedSet* table, Item data)
 {
     if (table == NULL) {
         return false;
@@ -187,7 +187,7 @@ bool dh_insert(DHSet* table, Item data)
     }
     return false;
 }
-bool dh_delete_at(DHSet* table, size_t index, Item* data_out)
+bool dh_delete_at(DHUnorderedSet* table, size_t index, Item* data_out)
 {
     if (table == NULL || index >= table->capacity) {
         return false;
@@ -204,7 +204,7 @@ bool dh_delete_at(DHSet* table, size_t index, Item* data_out)
 
     return true;
 }
-bool dh_delete(DHSet* table, int key, Item* data_out)
+bool dh_delete(DHUnorderedSet* table, int key, Item* data_out)
 {
     if (table == NULL) {
         return false;

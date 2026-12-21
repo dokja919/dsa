@@ -5,13 +5,13 @@
 #include <stdbool.h>
 #include <stddef.h>
 
-typedef struct LinearProbingHashTable LPSet;
+typedef struct LinearProbingHashTable LPUnorderedSet;
 
-LPSet* lp_create(void);
-void lp_destroy(LPSet* table);
-bool lp_insert(LPSet* table, Item data);
-bool lp_search(LPSet* table, int key, size_t* index_out, Item* data_out);
-bool lp_delete_at(LPSet* table, size_t index, Item* data_out);
-bool lp_delete(LPSet* table, int key, Item* data_out);
+LPUnorderedSet* lp_create(void);
+void lp_destroy(LPUnorderedSet* table);
+bool lp_insert(LPUnorderedSet* table, Item data);
+bool lp_search(LPUnorderedSet* table, int key, size_t* index_out, Item* data_out);
+bool lp_delete_at(LPUnorderedSet* table, size_t index, Item* data_out);
+bool lp_delete(LPUnorderedSet* table, int key, Item* data_out);
 
 #endif // !LINEAR_PROBING_HASH_TABLE_H

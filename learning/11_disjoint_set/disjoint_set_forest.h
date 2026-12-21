@@ -1,15 +1,16 @@
 #ifndef DISJOINT_SET_FOREST_H
 #define DISJOINT_SET_FOREST_H
 
-#include <stdio.h>
-#include <stdlib.h>
+#include <stdbool.h>
+#include <stddef.h>
 
-typedef struct DisjointSetForest FDisjointSet;
+typedef struct DisjointSetForest FDisjointSets;
 
-FDisjointSet* f_create(size_t capacity);
-void f_make_set(FDisjointSet* sets, int index);
-int f_find(FDisjointSet* sets, int index);
-void f_union(FDisjointSet* sets, int set1, int set2);
-void f_destroy(FDisjointSet* sets);
+FDisjointSets* f_create(size_t capacity);
+bool f_make_set(FDisjointSets* sets, size_t index);
+bool f_find(FDisjointSets* sets, size_t index, size_t* root);
+bool f_union(FDisjointSets* sets, size_t index_1, size_t index_2);
+bool f_same(FDisjointSets* sets, size_t index_1, size_t index_2);
+void f_destroy(FDisjointSets* sets);
 
 #endif

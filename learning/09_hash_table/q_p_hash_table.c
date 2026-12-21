@@ -16,9 +16,9 @@ struct QuadraticProbingHashTable {
     double threshold;
 };
 
-QPSet* qp_create(void)
+QPUnorderedSet* qp_create(void)
 {
-    QPSet* table = calloc(1, sizeof(*table));
+    QPUnorderedSet* table = calloc(1, sizeof(*table));
     if (table == NULL) {
         return NULL;
     }
@@ -32,7 +32,7 @@ QPSet* qp_create(void)
 
     return table;
 }
-void qp_destroy(QPSet* table)
+void qp_destroy(QPUnorderedSet* table)
 {
     if (table == NULL) {
         return;
@@ -48,7 +48,7 @@ static size_t probe_count(size_t capacity)
 {
     return capacity / 2 + 1;
 }
-bool qp_search(QPSet* table, int key, size_t* index_out, Item* data_out)
+bool qp_search(QPUnorderedSet* table, int key, size_t* index_out, Item* data_out)
 {
     if (table == NULL) {
         return false;
@@ -104,7 +104,7 @@ static size_t next_prime(size_t value)
     }
     return value;
 }
-static bool ensure_capacity(QPSet* table)
+static bool ensure_capacity(QPUnorderedSet* table)
 {
     if (table == NULL) {
         return false;
@@ -157,7 +157,7 @@ static bool ensure_capacity(QPSet* table)
 
     return true;
 }
-bool qp_insert(QPSet* table, Item data)
+bool qp_insert(QPUnorderedSet* table, Item data)
 {
     if (table == NULL) {
         return false;
@@ -191,7 +191,7 @@ bool qp_insert(QPSet* table, Item data)
     }
     return false;
 }
-bool qp_delete_at(QPSet* table, size_t index, Item* data_out)
+bool qp_delete_at(QPUnorderedSet* table, size_t index, Item* data_out)
 {
     if (table == NULL || index >= table->capacity) {
         return false;
@@ -208,7 +208,7 @@ bool qp_delete_at(QPSet* table, size_t index, Item* data_out)
 
     return true;
 }
-bool qp_delete(QPSet* table, int key, Item* data_out)
+bool qp_delete(QPUnorderedSet* table, int key, Item* data_out)
 {
     if (table == NULL) {
         return false;

@@ -6,13 +6,13 @@
 #include <stddef.h>
 
 typedef struct SCNode* SCIter;
-typedef struct SeparateChainingHashTable SCSet;
+typedef struct SeparateChainingHashTable SCUnorderedSet;
 
-SCSet* sc_create(void);
-void sc_destroy(SCSet* table);
-bool sc_insert(SCSet* table, Item data);
-bool sc_search(SCSet* table, int key, SCIter* iter_out, Item* data_out);
-bool sc_delete(SCSet* table, int key, Item* data_out);
-bool sc_delete_iter(SCSet* table, SCIter iter, Item* data_out);
+SCUnorderedSet* sc_create(void);
+void sc_destroy(SCUnorderedSet* table);
+bool sc_insert(SCUnorderedSet* table, Item data);
+bool sc_search(SCUnorderedSet* table, int key, SCIter* iter_out, Item* data_out);
+bool sc_delete(SCUnorderedSet* table, int key, Item* data_out);
+bool sc_delete_iter(SCUnorderedSet* table, SCIter iter, Item* data_out);
 
 #endif

@@ -19,9 +19,9 @@ struct SeparateChainingHashTable {
     size_t size;
     double threshold;
 };
-SCSet* sc_create(void)
+SCUnorderedSet* sc_create(void)
 {
-    SCSet* table = calloc(1, sizeof(*table));
+    SCUnorderedSet* table = calloc(1, sizeof(*table));
     if (table == NULL) {
         return NULL;
     }
@@ -35,7 +35,7 @@ SCSet* sc_create(void)
 
     return table;
 }
-void sc_destroy(SCSet* table)
+void sc_destroy(SCUnorderedSet* table)
 {
     if (table == NULL) {
         return;
@@ -68,7 +68,7 @@ static size_t sc_hash(int key, size_t capacity)
 {
     return (size_t)key % capacity;
 }
-static bool ensure_capacity(SCSet* table)
+static bool ensure_capacity(SCUnorderedSet* table)
 {
     if (table == NULL) {
         return false;
@@ -106,7 +106,7 @@ static bool ensure_capacity(SCSet* table)
 
     return true;
 }
-bool sc_insert(SCSet* table, Item data)
+bool sc_insert(SCUnorderedSet* table, Item data)
 {
     if (table == NULL) {
         return false;
@@ -141,7 +141,7 @@ bool sc_insert(SCSet* table, Item data)
 
     return true;
 }
-bool sc_search(SCSet* table, int key, SCIter* iter_out, Item* data_out)
+bool sc_search(SCUnorderedSet* table, int key, SCIter* iter_out, Item* data_out)
 {
     if (iter_out != NULL) {
         *iter_out = NULL;
@@ -168,7 +168,7 @@ bool sc_search(SCSet* table, int key, SCIter* iter_out, Item* data_out)
     }
     return false;
 }
-static void node_unlink(SCSet* table, size_t index, SCNode* node)
+static void node_unlink(SCUnorderedSet* table, size_t index, SCNode* node)
 {
     if (node->prev == NULL) {
         table->buckets[index] = node->next;
@@ -179,7 +179,7 @@ static void node_unlink(SCSet* table, size_t index, SCNode* node)
         node->next->prev = node->prev;
     }
 }
-bool sc_delete(SCSet* table, int key, Item* data_out)
+bool sc_delete(SCUnorderedSet* table, int key, Item* data_out)
 {
     if (table == NULL) {
         return false;
@@ -204,7 +204,7 @@ bool sc_delete(SCSet* table, int key, Item* data_out)
     }
     return false;
 }
-bool sc_delete_iter(SCSet* table, SCIter target, Item* data_out)
+bool sc_delete_iter(SCUnorderedSet* table, SCIter target, Item* data_out)
 {
     if (table == NULL || target == NULL) {
         return false;

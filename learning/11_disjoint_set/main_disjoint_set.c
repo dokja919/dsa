@@ -2,19 +2,24 @@
 
 void f_test(void)
 {
-    FDisjointSet* sets = f_create(10);
+    size_t root_1;
+    size_t root_2;
+    FDisjointSets* sets = f_create(10);
+    if (sets == NULL) {
+        return;
+    }
     f_make_set(sets, 0);
     f_make_set(sets, 1);
     f_make_set(sets, 2);
     f_make_set(sets, 3);
 
-    printf("Set0 == Set1 : %d \n", f_find(sets, 0) == f_find(sets, 1));
+    printf("Set0 == Set1 : %d\n", f_same(sets, 0, 1));
 
     f_union(sets, 0, 2);
-    printf("Set0 == Set2 : %d \n", f_find(sets, 0) == f_find(sets, 2));
+    printf("Set0 == Set2 : %d\n", f_same(sets, 0, 2));
 
     f_union(sets, 2, 3);
-    printf("Set2 == Set3 : %d \n", f_find(sets, 2) == f_find(sets, 3));
+    printf("Set2 == Set3 : %d\n", f_same(sets, 2, 3));
 
     f_destroy(sets);
 }

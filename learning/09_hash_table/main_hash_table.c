@@ -9,8 +9,8 @@ static size_t size = sizeof(keys) / sizeof(keys[0]);
 
 void sc_test(void)
 {
-    SCSet* table = sc_create();
-    if (table == NULL) {
+    SCUnorderedSet* set = sc_create();
+    if (set == NULL) {
         return;
     }
     Item data;
@@ -19,18 +19,18 @@ void sc_test(void)
 
     for (size_t i = 0; i < size; ++i) {
         Item item = { .key = keys[i] };
-        bool inserted = sc_insert(table, item);
+        bool inserted = sc_insert(set, item);
         printf("Insert key %d: %s\n", keys[i], inserted ? "PASS" : "FAIL");
 
         if (!inserted) {
-            sc_destroy(table);
+            sc_destroy(set);
             return;
         }
     }
     printf("\n--- Search ---\n");
     for (size_t i = 0; i < size; ++i) {
         SCIter iter = NULL;
-        bool found = sc_search(table, keys[i], &iter, &data);
+        bool found = sc_search(set, keys[i], &iter, &data);
 
         if (found) {
             printf("Search key %d: PASS (found %d)\n", keys[i], data.key);
@@ -40,29 +40,29 @@ void sc_test(void)
     }
 
     printf("\n--- Delete by key ---\n");
-    if (sc_delete(table, 42, &data)) {
+    if (sc_delete(set, 42, &data)) {
         printf("Delete key 42: PASS (deleted %d)\n", data.key);
     } else {
         printf("Delete key 42: FAIL\n");
     }
 
     printf("Search deleted key 42: %s\n",
-           sc_search(table, 42, NULL, NULL) ? "FAIL" : "PASS");
+           sc_search(set, 42, NULL, NULL) ? "FAIL" : "PASS");
 
     printf("\n--- Delete by iterator ---\n");
     SCIter iter = NULL;
-    if (sc_search(table, 58, &iter, &data) && sc_delete_iter(table, iter, &data)) {
+    if (sc_search(set, 58, &iter, &data) && sc_delete_iter(set, iter, &data)) {
         printf("Delete key 58 by iterator: PASS (deleted %d)\n", data.key);
     } else {
         printf("Delete key 58 by iterator: FAIL\n");
     }
 
-    sc_destroy(table);
+    sc_destroy(set);
 }
 void lp_test(void)
 {
-    LPSet* table = lp_create();
-    if (table == NULL) {
+    LPUnorderedSet* set = lp_create();
+    if (set == NULL) {
         return;
     }
     size_t index;
@@ -70,34 +70,34 @@ void lp_test(void)
 
     for (size_t i = 0; i < size; i++) {
         data.key = keys[i];
-        lp_insert(table, data);
+        lp_insert(set, data);
     }
     printf("\n=== Search ===\n");
 
-    if (lp_search(table, 22, &index, &data)) {
+    if (lp_search(set, 22, &index, &data)) {
         printf("Found: key = 22\n");
     }
-    if (lp_search(table, 28, &index, &data)) {
+    if (lp_search(set, 28, &index, &data)) {
         printf("Found: key = 28\n");
     }
-    if (lp_search(table, 20, &index, &data)) {
+    if (lp_search(set, 20, &index, &data)) {
         printf("Found: key = 20\n");
     }
     printf("\n=== Delete ===\n");
-    if (lp_delete(table, 20, &data)) {
+    if (lp_delete(set, 20, &data)) {
         printf("Key 20 deleted.\n");
     }
     printf("Search key 28 after deleting 20: %s\n",
-           lp_search(table, 28, NULL, NULL) ? "PASS" : "FAIL");
+           lp_search(set, 28, NULL, NULL) ? "PASS" : "FAIL");
 
     printf("Search deleted key 20: %s\n",
-           !lp_search(table, 20, NULL, NULL) ? "PASS" : "FAIL");
-    lp_destroy(table);
+           !lp_search(set, 20, NULL, NULL) ? "PASS" : "FAIL");
+    lp_destroy(set);
 }
 void qp_test(void)
 {
-    QPSet* table = qp_create();
-    if (table == NULL) {
+    QPUnorderedSet* set = qp_create();
+    if (set == NULL) {
         printf("Quadratic Probing: create failed.\n");
         return;
     }
@@ -108,32 +108,32 @@ void qp_test(void)
     printf("--- Insert ---\n");
     for (size_t i = 0; i < size; ++i) {
         Item item = { .key = keys[i] };
-        printf("%s %d: %s\n", "Insert key", keys[i], qp_insert(table, item) ? "PASS" : "FAIL");
+        printf("%s %d: %s\n", "Insert key", keys[i], qp_insert(set, item) ? "PASS" : "FAIL");
     }
 
     printf("\n--- Search ---\n");
     for (size_t i = 0; i < size; ++i) {
-        bool found = qp_search(table, keys[i], NULL, &data);
+        bool found = qp_search(set, keys[i], NULL, &data);
         printf("%s %d: %s\n", "Search key", keys[i], found && data.key == keys[i] ? "PASS" : "FAIL");
     }
 
     printf("\n--- Delete by key ---\n");
-    bool deleted = qp_delete(table, 42, &data);
+    bool deleted = qp_delete(set, 42, &data);
     printf("%s %d: %s\n", "Delete key", 42, deleted && data.key == 42 ? "PASS" : "FAIL");
-    printf("%s %d: %s\n", "Search deleted key", 42, !qp_search(table, 42, NULL, NULL) ? "PASS" : "FAIL");
+    printf("%s %d: %s\n", "Search deleted key", 42, !qp_search(set, 42, NULL, NULL) ? "PASS" : "FAIL");
 
     printf("\n--- Delete by index ---\n");
-    bool found = qp_search(table, 58, &index, NULL);
-    deleted = found && qp_delete_at(table, index, &data);
+    bool found = qp_search(set, 58, &index, NULL);
+    deleted = found && qp_delete_at(set, index, &data);
     printf("%s %d: %s\n", "Delete key by index", 58, deleted && data.key == 58 ? "PASS" : "FAIL");
-    printf("%s %d: %s\n", "Search deleted key", 58, !qp_search(table, 58, NULL, NULL) ? "PASS" : "FAIL");
+    printf("%s %d: %s\n", "Search deleted key", 58, !qp_search(set, 58, NULL, NULL) ? "PASS" : "FAIL");
 
-    qp_destroy(table);
+    qp_destroy(set);
 }
 void dh_test(void)
 {
-    DHSet* table = dh_create();
-    if (table == NULL) {
+    DHUnorderedSet* set = dh_create();
+    if (set == NULL) {
         return;
     }
     size_t index;
@@ -141,17 +141,17 @@ void dh_test(void)
 
     for (size_t i = 0; i < size; i++) {
         data.key = keys[i];
-        dh_insert(table, data);
+        dh_insert(set, data);
     }
 
-    if (dh_search(table, 23, &index, &data)) {
+    if (dh_search(set, 23, &index, &data)) {
         printf("Found: key = 23\n");
     }
 
-    if (dh_delete(table, 5, &data)) {
+    if (dh_delete(set, 5, &data)) {
         printf("Key 5 deleted.\n");
     }
-    dh_destroy(table);
+    dh_destroy(set);
 }
 int main(void)
 {
