@@ -3,7 +3,8 @@
 #include <stdlib.h>
 
 struct DisjointSetForest {
-    int* parents;
+    size_t* parents;
+    size_t* ranks;
     size_t capacity;
 };
 
@@ -21,8 +22,14 @@ FDisjointSets* f_create(size_t capacity)
         free(sets);
         return NULL;
     }
-    for (size_t i = 0; i < capacity; i++) {
-        sets->parents[i] = INT_MIN;
+    for (size_t i = 0; i < capacity; ++i) {
+        sets->parents[i] = SIZE_MAX;
+    }
+    sets->ranks = calloc(capacity, sizeof(*sets->ranks));
+    if (sets->ranks == NULL) {
+        free(sets->parents);
+        free(sets);
+        return NULL;
     }
     sets->capacity = capacity;
 
@@ -33,7 +40,11 @@ bool f_make_set(FDisjointSets* sets, size_t index)
     if (sets == NULL || index >= sets->capacity) {
         return false;
     }
-    sets->parents[index] = -1;
+    if (sets->parents[index] != SIZE_MAX) {
+        return false;
+    }
+    sets->parents[index] = index;
+    sets->ranks[index] = 0;
 
     return true;
 }
@@ -42,11 +53,16 @@ bool f_find(FDisjointSets* sets, size_t index, size_t* root)
     if (sets == NULL || index >= sets->capacity || root == NULL) {
         return false;
     }
-    *root = index;
-
-    while (sets->parents[*root] >= 0) {
-        *root = sets->parents[*root];
+    if (sets->parents[index] == SIZE_MAX) {
+        return false;
     }
+    size_t current = index;
+
+    while (sets->parents[current] >= 0) {
+        current = sets->parents[current];
+    }
+    *root = current;
+
     return true;
 }
 bool f_union(FDisjointSets* sets, size_t index_1, size_t index_2)
@@ -62,14 +78,15 @@ bool f_union(FDisjointSets* sets, size_t index_1, size_t index_2)
     if (root_1 == root_2) {
         return false;
     }
-    if (sets->parents[root_1] > sets->parents[root_2]) {
+    if (sets->ranks[root_1] > sets->ranks[root_2]) {
         size_t temp = root_1;
         root_1 = root_2;
         root_2 = temp;
     }
-    sets->parents[root_1] += sets->parents[root_2];
     sets->parents[root_2] = root_1;
-
+    if (sets->ranks[root_1] == sets->ranks[root_2]) {
+        sets->ranks[root_1]++;
+    }
     return true;
 }
 bool f_same(FDisjointSets* sets, size_t index_1, size_t index_2)
