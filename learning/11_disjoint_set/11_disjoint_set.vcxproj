@@ -123,8 +123,11 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="disjoint_set_list1.c" />
     <ClCompile Include="disjoint_set_forest.c" />
     <ClCompile Include="disjoint_set_linked_list.c" />
+    <ClCompile Include="disjoint_set_list2.c" />
+    <ClCompile Include="disjoint_set_list3.c" />
     <ClCompile Include="main_disjoint_set.c" />
   </ItemGroup>
   <ItemGroup>
