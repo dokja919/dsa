@@ -8,8 +8,8 @@
   <Project Path="03_deque/03_deque.vcxproj" Id="8f495503-88b8-476c-8ea1-2b79b02bb2b5" />
   <Project Path="04_list/04_list.vcxproj" Id="17129cf0-0197-4a63-9695-6c796db93ed7" />
   <Project Path="05_tree/05_tree.vcxproj" Id="6fb77440-ccf8-4715-8e89-233ecb393d8e" />
-  <Project Path="06_search_tree/06_search_tree.vcxproj" Id="3d0984c9-f28d-4173-a080-f9bbb697e28a" />
-  <Project Path="07_heap/07_heap.vcxproj" Id="9e2e1575-ab57-4b63-b493-97772135db65" />
+  <Project Path="06_heap/06_heap.vcxproj" Id="9e2e1575-ab57-4b63-b493-97772135db65" />
+  <Project Path="07_search_tree/07_search_tree.vcxproj" Id="3d0984c9-f28d-4173-a080-f9bbb697e28a" />
   <Project Path="08_sorting_algorithm/08_sorting_algorithm.vcxproj" Id="b8f126cb-7b7f-4dcf-9b93-1c0f02d51f21" />
   <Project Path="09_hash_table/09_hash_table.vcxproj" Id="036ba3c8-1880-4a6a-86f2-f0a4a72bc632" />
   <Project Path="10_algorithmic_paradigm/10_algorithmic_paradigm.vcxproj" Id="9d197b00-74ea-415f-a61e-ef451faad936" />
