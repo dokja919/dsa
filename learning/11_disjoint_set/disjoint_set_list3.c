@@ -1,29 +1,29 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-typedef struct SetObject SetObject;
+typedef struct Set3 Set3;
 
-typedef struct Node {
+typedef struct Node3 {
     int val;
-    struct Node* next;
-    SetObject* itemPtr;
-} Node;
+    struct Node3* next;
+    Set3* itemPtr;
+} Node3;
 
-struct SetObject {
-    Node* head;
-    Node* tail;
-    int size;
+struct Set3 {
+    Node3* head;
+    Node3* tail;
+    size_t size;
 };
 
 typedef struct {
-    Node** nodes;
-    SetObject** sets;
+    Node3** nodes;
+    Set3** sets;
     int count;
     int setCount;
-} DisjointSet;
+} DisjointSetLinkedList3;
 
 // Find the node corresponding to element x.
-Node* getNode(DisjointSet* ds, int x)
+Node3* getNode(DisjointSetLinkedList3* ds, int x)
 {
     for (int i = 0; i < ds->count; i++) {
         if (ds->nodes[i]->val == x) {
@@ -34,14 +34,14 @@ Node* getNode(DisjointSet* ds, int x)
 }
 
 // Create a singleton set containing x.
-void makeSet(DisjointSet* ds, int x)
+void makeSet(DisjointSetLinkedList3* ds, int x)
 {
-    if (ds->count >= MAX_ELEMENTS || getNode(ds, x) != NULL) {
+    if (getNode(ds, x) != NULL) {
         return;
     }
 
-    Node* node = (Node*)malloc(sizeof(Node));
-    SetObject* set = (SetObject*)malloc(sizeof(SetObject));
+    Node3* node = (Node3*)malloc(sizeof(Node3));
+    Set3* set = (Set3*)malloc(sizeof(Set3));
 
     if (node == NULL || set == NULL) {
         free(node);
@@ -63,9 +63,9 @@ void makeSet(DisjointSet* ds, int x)
 }
 
 // Return the representative of the set containing x.
-int findSet(DisjointSet* ds, int x)
+int findSet(DisjointSetLinkedList3* ds, int x)
 {
-    Node* node = getNode(ds, x);
+    Node3* node = getNode(ds, x);
 
     if (node == NULL) {
         return -1;
@@ -75,7 +75,7 @@ int findSet(DisjointSet* ds, int x)
 }
 
 // Remove a SetObject pointer from the active-set array.
-void removeSetObject(DisjointSet* ds, SetObject* set)
+void removeSetObject(DisjointSetLinkedList3* ds, Set3* set)
 {
     for (int i = 0; i < ds->setCount; i++) {
         if (ds->sets[i] == set) {
@@ -89,17 +89,17 @@ void removeSetObject(DisjointSet* ds, SetObject* set)
 }
 
 // Merge the sets containing x and y using Union by Size.
-void unionSets(DisjointSet* ds, int x, int y)
+void unionSets(DisjointSetLinkedList3* ds, int x, int y)
 {
-    Node* node1 = getNode(ds, x);
-    Node* node2 = getNode(ds, y);
+    Node3* node1 = getNode(ds, x);
+    Node3* node2 = getNode(ds, y);
 
     if (node1 == NULL || node2 == NULL) {
         return;
     }
 
-    SetObject* set1 = node1->itemPtr;
-    SetObject* set2 = node2->itemPtr;
+    Set3* set1 = node1->itemPtr;
+    Set3* set2 = node2->itemPtr;
 
     if (set1 == set2) {
         return;
@@ -107,13 +107,13 @@ void unionSets(DisjointSet* ds, int x, int y)
 
     // Keep set1 as the larger set.
     if (set1->size < set2->size) {
-        SetObject* temp = set1;
+        Set3* temp = set1;
         set1 = set2;
         set2 = temp;
     }
 
     // Update the itemPtr of every node in the smaller set.
-    Node* curr = set2->head;
+    Node3* curr = set2->head;
     while (curr != NULL) {
         curr->itemPtr = set1;
         curr = curr->next;
@@ -130,16 +130,16 @@ void unionSets(DisjointSet* ds, int x, int y)
 }
 
 // Print the set containing x.
-void printSet(DisjointSet* ds, int x)
+void printSet(DisjointSetLinkedList3* ds, int x)
 {
-    Node* node = getNode(ds, x);
+    Node3* node = getNode(ds, x);
 
     if (node == NULL) {
         printf("Element %d not found.\n", x);
         return;
     }
 
-    Node* curr = node->itemPtr->head;
+    Node3* curr = node->itemPtr->head;
     while (curr != NULL) {
         printf("%d -> ", curr->val);
         curr = curr->next;
@@ -148,7 +148,7 @@ void printSet(DisjointSet* ds, int x)
 }
 
 // Free all allocated nodes and active set objects.
-void destroyDisjointSet(DisjointSet* ds)
+void destroyDisjointSet(DisjointSetLinkedList3* ds)
 {
     for (int i = 0; i < ds->count; i++) {
         free(ds->nodes[i]);

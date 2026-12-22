@@ -11,21 +11,21 @@ void f_test(void)
         return;
     }
     bool same;
-    if (f_same(sets, 0, 1, &same)) {
+    if (f_is_same(sets, 0, 1, &same)) {
         printf("Same: %d\n", same);
     } else {
         printf("Operation failed\n");
     }
 
     f_union(sets, 0, 2);
-    if (f_same(sets, 0, 2, &same)) {
+    if (f_is_same(sets, 0, 2, &same)) {
         printf("Same: %d\n", same);
     } else {
         printf("Operation failed\n");
     }
 
     f_union(sets, 2, 3);
-    if (f_same(sets, 2, 3, &same)) {
+    if (f_is_same(sets, 2, 3, &same)) {
         printf("Same: %d\n", same);
     } else {
         printf("Operation failed\n");

@@ -97,7 +97,7 @@ bool f_union(FDisjointSets* sets, size_t index_1, size_t index_2)
     }
     return true;
 }
-bool f_same(FDisjointSets* sets, size_t index_1, size_t index_2, bool* same)
+bool f_is_same(FDisjointSets* sets, size_t index_1, size_t index_2, bool* same)
 {
     if (sets == NULL || index_1 >= sets->capacity ||
         index_2 >= sets->capacity || same == NULL) {

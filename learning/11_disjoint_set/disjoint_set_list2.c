@@ -1,36 +1,34 @@
-#include <stddef.h>
-#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 
-typedef struct DisjointSet DisjointSet;
+typedef struct Set2 Set2;
 
-typedef struct DisjointSetNode {
+typedef struct Node2 {
     int data;
-    struct DisjointSetNode* next;
-    DisjointSet* set;
-} DisjointSetNode;
+    struct Node2* next;
+    Set2* set;
+} Node2;
 
-struct DisjointSet {
-    DisjointSetNode* head;
-    DisjointSetNode* tail;
+struct Set2 {
+    Node2* head;
+    Node2* tail;
     size_t size;
-    size_t collection_index; /* index of this set in collection->sets[] */
+    size_t collection_index;
 };
 
-typedef struct DisjointSetCollection {
-    DisjointSetNode** nodes;
+typedef struct DisjointSetLinkedList2 {
+    Node2** nodes;
     size_t node_count;
     size_t nodes_capacity;
 
-    DisjointSet** sets;
+    Set2** sets;
     size_t set_count;
     size_t sets_capacity;
-} DisjointSetCollection;
+} DisjointSetLinkedList2;
 
-static int reserve_nodes(DisjointSetCollection* collection)
+static int reserve_nodes(DisjointSetLinkedList2* collection)
 {
-    DisjointSetNode** new_nodes;
+    Node2** new_nodes;
     size_t new_capacity;
 
     if (collection->node_count < collection->nodes_capacity) {
@@ -61,9 +59,9 @@ static int reserve_nodes(DisjointSetCollection* collection)
     return 1;
 }
 
-static int reserve_sets(DisjointSetCollection* collection)
+static int reserve_sets(DisjointSetLinkedList2* collection)
 {
-    DisjointSet** new_sets;
+    Set2** new_sets;
     size_t new_capacity;
 
     if (collection->set_count < collection->sets_capacity) {
@@ -96,7 +94,7 @@ static int reserve_sets(DisjointSetCollection* collection)
 
 /* ---------- Collection management ---------- */
 
-void disjoint_set_collection_init(DisjointSetCollection* collection)
+void disjoint_set_collection_init(DisjointSetLinkedList2* collection)
 {
     if (collection == NULL) {
         return;
@@ -116,10 +114,10 @@ void disjoint_set_collection_init(DisjointSetCollection* collection)
  * Register its node in nodes[] and its set in sets[].
  * Return the new node, or NULL on failure.
  */
-DisjointSetNode* make_set(DisjointSetCollection* collection, int x)
+Node2* make_set(DisjointSetLinkedList2* collection, int x)
 {
-    DisjointSetNode* node;
-    DisjointSet* set;
+    Node2* node;
+    Set2* set;
 
     if (collection == NULL) {
         return NULL;
@@ -157,7 +155,7 @@ DisjointSetNode* make_set(DisjointSetCollection* collection, int x)
 }
 
 /* Return the representative node (the head) of x's set. */
-DisjointSetNode* find_set(DisjointSetNode* x)
+Node2* find_set(Node2* x)
 {
     if (x == NULL || x->set == NULL) {
         return NULL;
@@ -175,15 +173,15 @@ DisjointSetNode* find_set(DisjointSetNode* x)
  *   0  x and y were already in the same set
  *  -1  invalid input or a node/set not registered in collection
  */
-int union_sets(DisjointSetCollection* collection,
-               DisjointSetNode* x,
-               DisjointSetNode* y)
+int union_sets(DisjointSetLinkedList2* collection,
+               Node2* x,
+               Node2* y)
 {
-    DisjointSet* x_set;
-    DisjointSet* y_set;
-    DisjointSet* small;
-    DisjointSet* large;
-    DisjointSetNode* current;
+    Set2* x_set;
+    Set2* y_set;
+    Set2* small;
+    Set2* large;
+    Node2* current;
     size_t small_index;
     size_t last_index;
 
@@ -230,7 +228,7 @@ int union_sets(DisjointSetCollection* collection,
     /* Remove the absorbed set from sets[] using O(1) swap-and-pop. */
     last_index = collection->set_count - 1;
     if (small_index != last_index) {
-        DisjointSet* moved_set = collection->sets[last_index];
+        Set2* moved_set = collection->sets[last_index];
         collection->sets[small_index] = moved_set;
         moved_set->collection_index = small_index;
     }
@@ -241,7 +239,7 @@ int union_sets(DisjointSetCollection* collection,
 }
 
 /* Return nonzero when x and y belong to the same set. */
-int same_set(const DisjointSetNode* x, const DisjointSetNode* y)
+int same_set(const Node2* x, const Node2* y)
 {
     if (x == NULL || y == NULL || x->set == NULL || y->set == NULL) {
         return 0;
@@ -253,9 +251,9 @@ int same_set(const DisjointSetNode* x, const DisjointSetNode* y)
 /* ---------- Iteration / display ---------- */
 
 /* Print every element in the set containing x. */
-void print_set(const DisjointSetNode* x)
+void print_set(const Node2* x)
 {
-    const DisjointSetNode* current;
+    const Node2* current;
 
     if (x == NULL || x->set == NULL) {
         printf("(invalid set)\n");
@@ -269,7 +267,7 @@ void print_set(const DisjointSetNode* x)
 }
 
 /* Iterate over sets[] and print every currently existing set. */
-void print_all_sets(const DisjointSetCollection* collection)
+void print_all_sets(const DisjointSetLinkedList2* collection)
 {
     size_t i;
 
@@ -280,8 +278,8 @@ void print_all_sets(const DisjointSetCollection* collection)
     printf("현재 집합 수: %zu\n", collection->set_count);
 
     for (i = 0; i < collection->set_count; i++) {
-        const DisjointSet* set = collection->sets[i];
-        const DisjointSetNode* current;
+        const Set2* set = collection->sets[i];
+        const Node2* current;
 
         printf("Set %zu (size=%zu, representative=%d): ",
                i + 1, set->size, set->head->data);
@@ -294,7 +292,7 @@ void print_all_sets(const DisjointSetCollection* collection)
 }
 
 /* Iterate over nodes[] and print every element with its current set. */
-void print_all_nodes(const DisjointSetCollection* collection)
+void print_all_nodes(const DisjointSetLinkedList2* collection)
 {
     size_t i;
 
@@ -305,7 +303,7 @@ void print_all_nodes(const DisjointSetCollection* collection)
     printf("전체 노드 수: %zu\n", collection->node_count);
 
     for (i = 0; i < collection->node_count; i++) {
-        const DisjointSetNode* node = collection->nodes[i];
+        const Node2* node = collection->nodes[i];
 
         printf("Node %d -> representative %d\n",
                node->data, node->set->head->data);
@@ -318,7 +316,7 @@ void print_all_nodes(const DisjointSetCollection* collection)
  * Free all nodes, all currently active sets, and both dynamic arrays.
  * Nodes are freed through nodes[] exactly once; sets through sets[].
  */
-void disjoint_set_collection_destroy(DisjointSetCollection* collection)
+void disjoint_set_collection_destroy(DisjointSetLinkedList2* collection)
 {
     size_t i;
 

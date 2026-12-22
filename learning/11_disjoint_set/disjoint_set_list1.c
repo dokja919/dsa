@@ -1,35 +1,31 @@
-#include "disjoint_set_linked_list.h"
-
-#include <stdint.h>
+#include <stdbool.h>
 #include <stdlib.h>
 
-struct DisjointSetNode {
-    size_t value;
-    DisjointSetNode* next;
-    DisjointSet* set;
-};
+typedef struct Set1 Set1;
 
-// Disjoint Set
-struct DisjointSet {
-    DisjointSetNode* head;
-    DisjointSetNode* tail;
+typedef struct Node1 {
+    size_t value;
+    Node1* next;
+    Set1* set;
+} Node1;
+
+struct Set1 {
+    Node1* head;
+    Node1* tail;
     size_t size;
 };
 
-// Disjoint Set Collection
-struct DisjointSetCollection {
-    DisjointSetNode** nodes;
+typedef struct DisjointSetLinkedList1 {
+    Node1** nodes;
     size_t node_count;
     size_t set_count;
-};
+} DisjointSetLinkedList1;
 
-// Initialization
-bool disjoint_set_init(DisjointSetCollection* collection, size_t element_count)
+bool ll_init1(DisjointSetLinkedList1* collection, size_t element_count)
 {
     if (collection == NULL) {
         return false;
     }
-
     collection->nodes = NULL;
     collection->node_count = 0;
     collection->set_count = 0;
@@ -37,13 +33,9 @@ bool disjoint_set_init(DisjointSetCollection* collection, size_t element_count)
     if (element_count == 0) {
         return true;
     }
-
-    // Check allocation size overflow
     if (element_count > SIZE_MAX / sizeof(*collection->nodes)) {
         return false;
     }
-
-    // Allocate node pointer array
     collection->nodes = calloc(
         element_count,
         sizeof(*collection->nodes));
@@ -51,36 +43,30 @@ bool disjoint_set_init(DisjointSetCollection* collection, size_t element_count)
     if (collection->nodes == NULL) {
         return false;
     }
-
-    // Create singleton sets
     for (size_t i = 0; i < element_count; i++) {
 
-        DisjointSetNode* node = malloc(sizeof(*node));
+        Node1* node = malloc(sizeof(*node));
 
         if (node == NULL) {
             disjoint_set_destroy(collection);
             return false;
         }
 
-        DisjointSet* set = malloc(sizeof(*set));
+        Set1* set = malloc(sizeof(*set));
 
         if (set == NULL) {
             free(node);
             disjoint_set_destroy(collection);
             return false;
         }
-
-        // Initialize node
         node->value = i;
         node->next = NULL;
         node->set = set;
 
-        // Initialize set
         set->head = node;
         set->tail = node;
         set->size = 1;
 
-        // Register node
         collection->nodes[i] = node;
 
         collection->node_count++;
@@ -89,10 +75,7 @@ bool disjoint_set_init(DisjointSetCollection* collection, size_t element_count)
 
     return true;
 }
-
-// Destruction
-void disjoint_set_destroy(
-    DisjointSetCollection* collection)
+void ll_destroy1(DisjointSetLinkedList1* collection)
 {
     if (collection == NULL) {
         return;
@@ -100,20 +83,18 @@ void disjoint_set_destroy(
 
     if (collection->nodes != NULL) {
 
-        // Free each existing set exactly once
         for (size_t i = 0; i < collection->node_count; i++) {
 
-            DisjointSetNode* node = collection->nodes[i];
+            Node1* node = collection->nodes[i];
 
             if (node == NULL || node->set == NULL) {
                 continue;
             }
 
-            DisjointSet* set = node->set;
+            Set1* set = node->set;
 
-            // Invalidate set pointers of all its members
             for (
-                DisjointSetNode* member = set->head;
+                Node1* member = set->head;
                 member != NULL;
                 member = member->next) {
                 member->set = NULL;
@@ -121,25 +102,17 @@ void disjoint_set_destroy(
 
             free(set);
         }
-
-        // Free all nodes
         for (size_t i = 0; i < collection->node_count; i++) {
             free(collection->nodes[i]);
         }
     }
-
-    // Free node pointer array
     free(collection->nodes);
 
     collection->nodes = NULL;
     collection->node_count = 0;
     collection->set_count = 0;
 }
-
-// Find
-DisjointSet* disjoint_set_find(
-    const DisjointSetCollection* collection,
-    size_t value)
+Set1* ll_find1(const DisjointSetLinkedList1* collection, size_t value)
 {
     if (collection == NULL ||
         collection->nodes == NULL ||
@@ -147,7 +120,7 @@ DisjointSet* disjoint_set_find(
         return NULL;
     }
 
-    DisjointSetNode* node = collection->nodes[value];
+    Node1* node = collection->nodes[value];
 
     if (node == NULL) {
         return NULL;
@@ -155,71 +128,50 @@ DisjointSet* disjoint_set_find(
 
     return node->set;
 }
-
-// Union
-bool disjoint_set_union(
-    DisjointSetCollection* collection,
-    size_t value_a,
-    size_t value_b)
+bool ll_union1(DisjointSetLinkedList1* collection, size_t value_a, size_t value_b)
 {
-    DisjointSet* set_a;
-    DisjointSet* set_b;
+    Set1* set_a;
+    Set1* set_b;
 
-    set_a = disjoint_set_find(collection, value_a);
-    set_b = disjoint_set_find(collection, value_b);
+    set_a = ll_find1(collection, value_a);
+    set_b = ll_find1(collection, value_b);
 
     if (set_a == NULL || set_b == NULL) {
         return false;
     }
-
-    // Already in the same set
     if (set_a == set_b) {
         return true;
     }
-
-    // Weighted Union:
-    // Always merge the smaller set into the larger set
     if (set_a->size < set_b->size) {
-        DisjointSet* temp = set_a;
+        Set1* temp = set_a;
         set_a = set_b;
         set_b = temp;
     }
-
-    // Update the set pointer of every node in the smaller set
     for (
-        DisjointSetNode* node = set_b->head;
+        Node1* node = set_b->head;
         node != NULL;
         node = node->next) {
         node->set = set_a;
     }
-
-    // Connect the two linked lists
     set_a->tail->next = set_b->head;
     set_a->tail = set_b->tail;
 
-    // Update set size
     set_a->size += set_b->size;
 
-    // Destroy the absorbed set
     free(set_b);
 
-    // Update collection
     collection->set_count--;
 
     return true;
 }
-
-// Same
-bool disjoint_set_is_same(
-    const DisjointSetCollection* collection,
-    size_t value_a,
-    size_t value_b)
+bool ll_is_same1(const DisjointSetLinkedList1* collection, size_t value_a,
+                 size_t value_b)
 {
-    DisjointSet* set_a;
-    DisjointSet* set_b;
+    Set1* set_a;
+    Set1* set_b;
 
-    set_a = disjoint_set_find(collection, value_a);
-    set_b = disjoint_set_find(collection, value_b);
+    set_a = ll_find1(collection, value_a);
+    set_b = ll_find1(collection, value_b);
 
     if (set_a == NULL || set_b == NULL) {
         return false;
@@ -227,13 +179,9 @@ bool disjoint_set_is_same(
 
     return set_a == set_b;
 }
-
-// Get Set Size
-size_t disjoint_set_get_size(
-    const DisjointSetCollection* collection,
-    size_t value)
+size_t ll_size1(const DisjointSetLinkedList1* collection, size_t value)
 {
-    DisjointSet* set = disjoint_set_find(collection, value);
+    Set1* set = ll_find1(collection, value);
 
     if (set == NULL) {
         return 0;

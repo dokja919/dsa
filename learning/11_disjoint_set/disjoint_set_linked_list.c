@@ -168,7 +168,7 @@ void ll_print(LLDisjointSets* sets)
         }
     }
 }
-bool ll_same(LLDisjointSets* sets, size_t index_1, size_t index_2, bool* same)
+bool ll_is_same(LLDisjointSets* sets, size_t index_1, size_t index_2, bool* same)
 {
     if (sets == NULL || index_1 >= sets->capacity || index_2 >= sets->capacity) {
         return false;
