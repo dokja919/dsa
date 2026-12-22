@@ -32,6 +32,30 @@ void f_test(void)
     }
     f_destroy(sets);
 }
+void ll_test(void)
+{
+    // DisjointSet dsu = { 0 };
+
+    // if (!ll_make_set(&dsu, 7)) {
+    //     printf("초기화 실패\n");
+    //     return 1;
+    // }
+
+    // ll_union(&dsu, 0, 1);
+    // ll_union(&dsu, 2, 3);
+    // ll_union(&dsu, 1, 2);
+    // ll_union(&dsu, 5, 6);
+
+    // printf("현재 집합:\n");
+    // print_sets(&dsu);
+
+    // printf("\nFIND-SET(3): %d\n", ll_find(&dsu, 3));
+    // printf("FIND-SET(6): %d\n", ll_find(&dsu, 6));
+
+    // printf("\nUNION(0, 3): %d\n", ll_union(&dsu, 0, 3));
+
+    // destroy_set(&dsu);
+}
 int main(void)
 {
     size_t set_number = 0;
@@ -39,6 +63,9 @@ int main(void)
     switch (set_number) {
     case 0:
         f_test();
+        break;
+    case 1:
+        ll_test();
         break;
     }
     return 0;
