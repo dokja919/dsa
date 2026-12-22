@@ -10,19 +10,19 @@ struct DisjointSetForest {
 
 FDisjointSets* f_create(size_t capacity)
 {
+    if (capacity == 0) {
+        return NULL;
+    }
     FDisjointSets* sets = malloc(sizeof(*sets));
     if (sets == NULL) {
         return NULL;
-    }
-    if (capacity == 0) {
-        capacity = 1;
     }
     sets->parents = malloc(capacity * sizeof(*sets->parents));
     if (sets->parents == NULL) {
         free(sets);
         return NULL;
     }
-    for (size_t i = 0; i < capacity; ++i) {
+    for (size_t i = 0; i < capacity; i++) {
         sets->parents[i] = SIZE_MAX;
     }
     sets->ranks = calloc(capacity, sizeof(*sets->ranks));
@@ -58,11 +58,18 @@ bool f_find(FDisjointSets* sets, size_t index, size_t* root)
     }
     size_t current = index;
 
-    while (sets->parents[current] >= 0) {
+    while (sets->parents[current] != current) {
         current = sets->parents[current];
     }
     *root = current;
 
+    current = index;
+
+    while (sets->parents[current] != current) {
+        size_t parent = sets->parents[current];
+        sets->parents[current] = *root;
+        current = parent;
+    }
     return true;
 }
 bool f_union(FDisjointSets* sets, size_t index_1, size_t index_2)
@@ -72,34 +79,40 @@ bool f_union(FDisjointSets* sets, size_t index_1, size_t index_2)
     }
     size_t root_1;
     size_t root_2;
-    if (f_find(sets, index_1, &root_1) == false || f_find(sets, index_2, &root_2) == false) {
+    if (!f_find(sets, index_1, &root_1) || !f_find(sets, index_2, &root_2)) {
         return false;
     }
     if (root_1 == root_2) {
         return false;
     }
-    if (sets->ranks[root_1] > sets->ranks[root_2]) {
+    if (sets->ranks[root_1] < sets->ranks[root_2]) {
         size_t temp = root_1;
         root_1 = root_2;
         root_2 = temp;
     }
     sets->parents[root_2] = root_1;
+
     if (sets->ranks[root_1] == sets->ranks[root_2]) {
         sets->ranks[root_1]++;
     }
     return true;
 }
-bool f_same(FDisjointSets* sets, size_t index_1, size_t index_2)
+bool f_same(FDisjointSets* sets, size_t index_1, size_t index_2, bool* same)
 {
-    if (sets == NULL || index_1 >= sets->capacity || index_2 >= sets->capacity) {
+    if (sets == NULL || index_1 >= sets->capacity ||
+        index_2 >= sets->capacity || same == NULL) {
         return false;
     }
     size_t root_1;
     size_t root_2;
-    if (f_find(sets, 0, &root_1) && f_find(sets, 1, &root_2)) {
-        return root_1 == root_2;
+
+    if (!f_find(sets, index_1, &root_1) ||
+        !f_find(sets, index_2, &root_2)) {
+        return false;
     }
-    return false;
+    *same = (root_1 == root_2);
+
+    return true;
 }
 void f_destroy(FDisjointSets* sets)
 {
@@ -107,5 +120,6 @@ void f_destroy(FDisjointSets* sets)
         return;
     }
     free(sets->parents);
+    free(sets->ranks);
     free(sets);
 }
