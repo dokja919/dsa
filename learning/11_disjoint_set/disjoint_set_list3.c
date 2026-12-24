@@ -22,18 +22,6 @@ typedef struct {
     size_t setCount;
 } DisjointSetLinkedList3;
 
-// Return the representative of the set containing x.
-int findSet(DisjointSetLinkedList3* ds, int x)
-{
-    Node3* node = getNode(ds, x);
-
-    if (node == NULL) {
-        return -1;
-    }
-
-    return node->set->head->data;
-}
-
 // Remove a SetObject pointer from the active-set array.
 void removeSetObject(DisjointSetLinkedList3* ds, LinkedListSet3* set)
 {
