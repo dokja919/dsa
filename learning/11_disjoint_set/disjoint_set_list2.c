@@ -1,15 +1,15 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-typedef struct Set2 Set2;
+typedef struct LinkedListSet2 LinkedListSet2;
 
 typedef struct Node2 {
     int data;
     struct Node2* next;
-    Set2* set;
+    LinkedListSet2* set;
 } Node2;
 
-struct Set2 {
+struct LinkedListSet2 {
     Node2* head;
     Node2* tail;
     size_t size;
@@ -21,7 +21,7 @@ typedef struct DisjointSetLinkedList2 {
     size_t node_count;
     size_t nodes_capacity;
 
-    Set2** sets;
+    LinkedListSet2** sets;
     size_t set_count;
     size_t sets_capacity;
 } DisjointSetLinkedList2;
@@ -61,7 +61,7 @@ static int reserve_nodes(DisjointSetLinkedList2* collection)
 
 static int reserve_sets(DisjointSetLinkedList2* collection)
 {
-    Set2** new_sets;
+    LinkedListSet2** new_sets;
     size_t new_capacity;
 
     if (collection->set_count < collection->sets_capacity) {
@@ -117,7 +117,7 @@ void disjoint_set_collection_init(DisjointSetLinkedList2* collection)
 Node2* make_set(DisjointSetLinkedList2* collection, int x)
 {
     Node2* node;
-    Set2* set;
+    LinkedListSet2* set;
 
     if (collection == NULL) {
         return NULL;
@@ -154,33 +154,14 @@ Node2* make_set(DisjointSetLinkedList2* collection, int x)
     return node;
 }
 
-/* Return the representative node (the head) of x's set. */
-Node2* find_set(Node2* x)
-{
-    if (x == NULL || x->set == NULL) {
-        return NULL;
-    }
-
-    return x->set->head;
-}
-
-/*
- * Unite the sets containing x and y, appending the smaller list to the larger.
- * nodes[] is unchanged. The absorbed set is removed from sets[].
- *
- * Return values:
- *   1  sets were merged
- *   0  x and y were already in the same set
- *  -1  invalid input or a node/set not registered in collection
- */
 int union_sets(DisjointSetLinkedList2* collection,
                Node2* x,
                Node2* y)
 {
-    Set2* x_set;
-    Set2* y_set;
-    Set2* small;
-    Set2* large;
+    LinkedListSet2* x_set;
+    LinkedListSet2* y_set;
+    LinkedListSet2* small;
+    LinkedListSet2* large;
     Node2* current;
     size_t small_index;
     size_t last_index;
@@ -228,7 +209,7 @@ int union_sets(DisjointSetLinkedList2* collection,
     /* Remove the absorbed set from sets[] using O(1) swap-and-pop. */
     last_index = collection->set_count - 1;
     if (small_index != last_index) {
-        Set2* moved_set = collection->sets[last_index];
+        LinkedListSet2* moved_set = collection->sets[last_index];
         collection->sets[small_index] = moved_set;
         moved_set->collection_index = small_index;
     }
@@ -278,7 +259,7 @@ void print_all_sets(const DisjointSetLinkedList2* collection)
     printf("현재 집합 수: %zu\n", collection->set_count);
 
     for (i = 0; i < collection->set_count; i++) {
-        const Set2* set = collection->sets[i];
+        const LinkedListSet2* set = collection->sets[i];
         const Node2* current;
 
         printf("Set %zu (size=%zu, representative=%d): ",
