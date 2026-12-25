@@ -200,7 +200,7 @@ bool ll_union(LLDisjointSets* sets, int key_a, int key_b)
     return true;
 }
 
-bool ll_is_same(LLDisjointSets* sets, size_t key_a, size_t key_b, bool* same)
+bool ll_is_same(LLDisjointSets* sets, int key_a, int key_b, bool* same)
 {
     if (sets == NULL) {
         return false;
