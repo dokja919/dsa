@@ -25,6 +25,38 @@ struct DisjointSetLinkedList {
     size_t set_count;
 };
 
+// bool ll_init1(DisjointSetLinkedList1* collection, size_t element_count)
+//{
+//     if (collection == NULL) {
+//         return false;
+//     }
+//
+//     collection->nodes = NULL;
+//     collection->capacity = 0;
+//     collection->node_count = 0;
+//     collection->set_count = 0;
+//
+//     if (element_count == 0) {
+//         return true;
+//     }
+//
+//     collection->nodes = calloc(element_count, sizeof(*collection->nodes));
+//     if (collection->nodes == NULL) {
+//         return false;
+//     }
+//
+//     collection->capacity = element_count;
+//
+//     for (size_t i = 0; i < element_count; i++) {
+//         if (!ll_make_set1(collection, i)) {
+//             ll_destroy1(collection);
+//             return false;
+//         }
+//     }
+//
+//     return true;
+// }
+
 // LLDisjointSets* ll_create(size_t size)
 //{
 //     LLDisjointSets* sets = malloc(sizeof(*sets));
@@ -58,7 +90,7 @@ struct DisjointSetLinkedList {
 
 static Node* get_node(LLDisjointSets* sets, int key)
 {
-    if (sets == NULL) {
+    if (sets == NULL || sets->nodes == NULL) {
         return NULL;
     }
     for (size_t i = 0; i < sets->node_count; i++) {
@@ -98,11 +130,11 @@ bool ll_make_set(LLDisjointSets* sets, Element element)
 }
 bool ll_find(LLDisjointSets* sets, int key, Iter* iter_out, Element* element_out)
 {
-    if (sets == NULL || sets->nodes == NULL) {
+    if (sets == NULL) {
         return false;
     }
     Node* node = get_node(sets, key);
-    if (node == NULL) {
+    if (node == NULL || node->set == NULL) {
         return false;
     }
     Iter iter = node->set->head;
@@ -118,72 +150,125 @@ bool ll_find(LLDisjointSets* sets, int key, Iter* iter_out, Element* element_out
 //
 //
 // }
-Node* ll_union(LLDisjointSets* sets, size_t index_1, size_t index_2)
+static void remove_set(LLDisjointSets* sets, LinkedListSet* target)
 {
-    if (sets == NULL || index_1 >= sets->set_count || index_2 >= sets->set_count) {
-        return false;
-    }
-    LinkedListSet* set_1 = &sets->sets[index_1];
-    LinkedListSet* set_2 = &sets->sets[index_2];
-
-    if (set_1 == set_2) {
-        return false;
-    }
-    if (set_1->size < set_2->size) {
-        LinkedListSet* temp = set_1;
-        set_1 = set_2;
-        set_2 = temp;
-    }
-    set_1->tail->next = set_2->head;
-    set_1->tail = set_2->tail;
-    set_1->size += set_2->size;
-
-    Node* current = set_2->head;
-
-    while (current != NULL) {
-        current->set = set_1;
-        current = current->next;
-    }
-    set_2->head = NULL;
-    set_2->tail = NULL;
-    set_2->size = 0;
-    // free(set_2);
-
-    return true;
-}
-void ll_print(LLDisjointSets* sets)
-{
-    if (sets == NULL) {
-        return;
-    }
     for (size_t i = 0; i < sets->set_count; i++) {
-        if (sets->nodes[i].set->head == &sets->nodes[i]) {
-            Node* current = sets->nodes[i].set->head;
-
-            printf("{ ");
-
-            while (current != NULL) {
-                printf("%zu ", current->data);
-                current = current->next;
-
-                printf("}\n");
+        if (sets->sets[i] == target) {
+            for (size_t j = i; j < sets->set_count - 1; j++) {
+                sets->sets[j] = sets->sets[j + 1];
             }
+            sets->set_count--;
+            return;
         }
     }
 }
-bool ll_is_same(LLDisjointSets* sets, size_t index_1, size_t index_2, bool* same)
+bool ll_union(LLDisjointSets* sets, int key_a, int key_b)
 {
-    if (sets == NULL || index_1 >= sets->set_count || index_2 >= sets->set_count) {
+    if (sets == NULL) {
         return false;
     }
-    *same = (&sets->sets[index_1] == &sets->sets[index_2]);
+    Node* node_a = get_node(sets, key_a);
+    Node* node_b = get_node(sets, key_b);
+    if (node_a == NULL || node_b == NULL) {
+        return false;
+    }
+    LinkedListSet* set_a = node_a->set;
+    LinkedListSet* set_b = node_b->set;
+    if (set_a == set_b) {
+        return false;
+    }
+    if (set_a->size < set_b->size) {
+        LinkedListSet* temp = set_a;
+        set_a = set_b;
+        set_b = temp;
+    }
+    Node* current = set_b->head;
+
+    while (current != NULL) {
+        current->set = set_a;
+        current = current->next;
+    }
+    if (set_a->tail != NULL) {
+        set_a->tail->next = set_b->head;
+    }
+    set_a->tail = set_b->tail;
+    set_a->size += set_b->size;
+
+    remove_set(sets, set_b);
+    free(set_b);
 
     return true;
 }
-void ll_destroy(LLDisjointSets* sets)
+
+bool ll_is_same(LLDisjointSets* sets, size_t key_a, size_t key_b, bool* same)
 {
     if (sets == NULL) {
+        return false;
+    }
+    *same = (&sets->sets[key_a] == &sets->sets[key_b]);
+
+    return true;
+}
+bool ll_is_same(LLDisjointSets* collection, size_t value_a, size_t value_b)
+{
+    LinkedListSet1* set_a = ll_find1(collection, value_a);
+    LinkedListSet1* set_b = ll_find1(collection, value_b);
+
+    if (set_a == NULL || set_b == NULL) {
+        return false;
+    }
+
+    return set_a == set_b;
+}
+size_t ll_size1(const DisjointSetLinkedList1* collection, size_t value)
+{
+    LinkedListSet1* set = ll_find1(collection, value);
+    return set == NULL ? 0 : set->size;
+}
+
+void ll_print_set(LLDisjointSets* sets, int x)
+{
+    if (sets == NULL || sets->nodes == NULL) {
         return;
+    }
+    Node* node = get_node(sets, x);
+    if (node == NULL || node->set) {
+        return;
+    }
+    Node* current = node->set->head;
+
+    while (current != NULL) {
+        printf("%d -> ", current->data);
+        current = current->next;
+    }
+    printf("NULL\n");
+
+    // for (size_t i = 0; i < sets->set_count; i++) {
+    //     if (sets->nodes[i].target->head == &sets->nodes[i]) {
+    //         Node* current = sets->nodes[i].target->head;
+
+    //        printf("{ ");
+
+    //        while (current != NULL) {
+    //            printf("%zu ", current->data);
+    //            current = current->next;
+
+    //            printf("}\n");
+    //        }
+    //    }
+    //}
+}
+void ll_destroy(LLDisjointSets* sets)
+{
+    if (sets == NULL || sets->nodes == NULL || sets->sets) {
+        return;
+    }
+    for (size_t i = 0; i < sets->node_count; i++) {
+        free(sets->nodes[i]);
+    }
+
+    for (size_t i = 0; i < sets->set_count; i++) {
+        free(sets->sets[i]);
     }
     free(sets->nodes);
     free(sets->sets);

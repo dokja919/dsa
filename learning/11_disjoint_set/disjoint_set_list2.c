@@ -291,12 +291,6 @@ void print_all_nodes(const DisjointSetLinkedList2* collection)
     }
 }
 
-/* ---------- Memory management ---------- */
-
-/*
- * Free all nodes, all currently active sets, and both dynamic arrays.
- * Nodes are freed through nodes[] exactly once; sets through sets[].
- */
 void disjoint_set_collection_destroy(DisjointSetLinkedList2* collection)
 {
     size_t i;
@@ -326,46 +320,3 @@ void disjoint_set_collection_destroy(DisjointSetLinkedList2* collection)
 }
 
 /* ---------- Example ---------- */
-
-// int main(void)
-//{
-//	DisjointSetCollection collection;
-//	DisjointSetNode *nodes[6];
-//	size_t i;
-//
-//	disjoint_set_collection_init(&collection);
-//
-//	/* Create six singleton sets: {1}, {2}, ..., {6}. */
-//	for (i = 0; i < 6; i++) {
-//		nodes[i] = make_set(&collection, (int)i + 1);
-//		if (nodes[i] == NULL) {
-//			fprintf(stderr, "메모리 할당 실패\n");
-//			disjoint_set_collection_destroy(&collection);
-//			return EXIT_FAILURE;
-//		}
-//	}
-//
-//	printf("[초기 상태]\n");
-//	print_all_sets(&collection);
-//	print_all_nodes(&collection);
-//
-//	/* Merge {1} with {2}, {3} with {4}, then merge the two results. */
-//	union_sets(&collection, nodes[0], nodes[1]);
-//	union_sets(&collection, nodes[2], nodes[3]);
-//	union_sets(&collection, nodes[1], nodes[2]);
-//
-//	printf("\n[Union 이후]\n");
-//	print_all_sets(&collection);
-//	print_all_nodes(&collection);
-//
-//	printf("\n1과 4는 같은 집합인가? %s\n",
-//		same_set(nodes[0], nodes[3]) ? "예" : "아니오");
-//	printf("1과 5는 같은 집합인가? %s\n",
-//		same_set(nodes[0], nodes[4]) ? "예" : "아니오");
-//
-//	printf("\n[노드 3이 속한 집합]\n");
-//	print_set(nodes[2]);
-//
-//	disjoint_set_collection_destroy(&collection);
-//	return EXIT_SUCCESS;
-// }
