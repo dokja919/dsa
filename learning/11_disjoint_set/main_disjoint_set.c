@@ -72,7 +72,7 @@ void f_test(void)
 {
     FElement keys[] = { 10, 20, 30, 40 };
     size_t count = sizeof(keys) / sizeof(keys[0]);
-    FDisjointSets* sets = f_create(count);
+    FDisjointSet* sets = f_create(count);
     if (sets == NULL) {
         return;
     }

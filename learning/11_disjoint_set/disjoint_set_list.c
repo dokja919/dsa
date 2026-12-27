@@ -28,18 +28,18 @@ LDisjointSet* l_create(size_t capacity)
     if (capacity == 0) {
         return NULL;
     }
-    LDisjointSet* sets = calloc(1, sizeof(*sets));
-    if (sets == NULL) {
+    LDisjointSet* ds = calloc(1, sizeof(*ds));
+    if (ds == NULL) {
         return NULL;
     }
-    sets->nodes = calloc(capacity, sizeof(*sets->nodes));
-    if (sets->nodes == NULL) {
-        free(sets);
+    ds->nodes = calloc(capacity, sizeof(*ds->nodes));
+    if (ds->nodes == NULL) {
+        free(ds);
         return NULL;
     }
-    sets->capacity = capacity;
+    ds->capacity = capacity;
 
-    return sets;
+    return ds;
 }
 static Node* search(LDisjointSet* ds, int key)
 {

@@ -1,5 +1,6 @@
 #include "disjoint_set_forest.h"
 #include <stdbool.h>
+#include <stdio.h>
 #include <stdlib.h>
 
 struct DisjointSetForest {
@@ -10,12 +11,12 @@ struct DisjointSetForest {
     size_t capacity;
 };
 
-FDisjointSets* f_create(size_t capacity)
+FDisjointSet* f_create(size_t capacity)
 {
     if (capacity == 0) {
         return NULL;
     }
-    FDisjointSets* ds = calloc(1, sizeof(*ds));
+    FDisjointSet* ds = calloc(1, sizeof(*ds));
     if (ds == NULL) {
         return NULL;
     }
@@ -33,7 +34,7 @@ FDisjointSets* f_create(size_t capacity)
 
     return ds;
 }
-static bool search(FDisjointSets* ds, int key, size_t* index_out)
+static bool search(FDisjointSet* ds, int key, size_t* index_out)
 {
     if (ds == NULL) {
         return false;
@@ -48,7 +49,7 @@ static bool search(FDisjointSets* ds, int key, size_t* index_out)
     }
     return false;
 }
-bool f_make_set(FDisjointSets* ds, FElement element)
+bool f_make_set(FDisjointSet* ds, FElement element)
 {
     if (ds == NULL || ds->element_count >= ds->capacity) {
         return false;
@@ -64,7 +65,7 @@ bool f_make_set(FDisjointSets* ds, FElement element)
 
     return true;
 }
-bool f_find_at(FDisjointSets* ds, size_t index, size_t* root_index_out, int* root_element_out)
+bool f_find_at(FDisjointSet* ds, size_t index, size_t* root_index_out, int* root_element_out)
 {
     if (ds == NULL || index >= ds->element_count || root_index_out == NULL) {
         return false;
@@ -88,7 +89,7 @@ bool f_find_at(FDisjointSets* ds, size_t index, size_t* root_index_out, int* roo
     }
     return true;
 }
-bool f_find(FDisjointSets* ds, int key, size_t* root_index_out, int* root_element_out)
+bool f_find(FDisjointSet* ds, int key, size_t* root_index_out, int* root_element_out)
 {
     if (ds == NULL) {
         return false;
@@ -99,7 +100,7 @@ bool f_find(FDisjointSets* ds, int key, size_t* root_index_out, int* root_elemen
     }
     return f_find_at(ds, index, root_index_out, root_element_out);
 }
-bool f_union_indices(FDisjointSets* ds, size_t index_a, size_t index_b)
+bool f_union_indices(FDisjointSet* ds, size_t index_a, size_t index_b)
 {
     if (ds == NULL || index_a >= ds->element_count ||
         index_b >= ds->element_count) {
@@ -125,7 +126,7 @@ bool f_union_indices(FDisjointSets* ds, size_t index_a, size_t index_b)
     }
     return true;
 }
-bool f_union(FDisjointSets* ds, int key_a, int key_b)
+bool f_union(FDisjointSet* ds, int key_a, int key_b)
 {
     if (ds == NULL) {
         return false;
@@ -137,7 +138,7 @@ bool f_union(FDisjointSets* ds, int key_a, int key_b)
     }
     return f_union_indices(ds, index_a, index_b);
 }
-bool f_are_same_indices(FDisjointSets* ds, size_t index_a, size_t index_b, bool* are_same_out)
+bool f_are_same_indices(FDisjointSet* ds, size_t index_a, size_t index_b, bool* are_same_out)
 {
     if (ds == NULL || index_a >= ds->element_count ||
         index_b >= ds->element_count || are_same_out == NULL) {
@@ -152,7 +153,7 @@ bool f_are_same_indices(FDisjointSets* ds, size_t index_a, size_t index_b, bool*
 
     return true;
 }
-bool f_are_same(FDisjointSets* ds, int key_a, int key_b, bool* are_same_out)
+bool f_are_same(FDisjointSet* ds, int key_a, int key_b, bool* are_same_out)
 {
     if (ds == NULL || are_same_out == NULL) {
         return false;
@@ -164,7 +165,26 @@ bool f_are_same(FDisjointSets* ds, int key_a, int key_b, bool* are_same_out)
     }
     return f_are_same_indices(ds, index_a, index_b, are_same_out);
 }
-void f_destroy(FDisjointSets* ds)
+void f_print_set(FDisjointSet* ds, int key)
+{
+    if (ds == NULL) {
+        return;
+    }
+    size_t target_index, target_root;
+    if (!search(ds, key, &target_index) ||
+        !f_find_at(ds, target_index, &target_root, NULL)) {
+        return;
+    }
+
+    for (size_t i = 0; i < ds->element_count; i++) {
+        size_t root;
+        if (f_find_at(ds, i, &root, NULL) && root == target_root) {
+            printf("%d -> ", ds->elements[i]);
+        }
+    }
+    printf("\n");
+}
+void f_destroy(FDisjointSet* ds)
 {
     if (ds == NULL) {
         return;
