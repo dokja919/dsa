@@ -5,7 +5,7 @@
 #include <stddef.h>
 
 typedef int Element;
-typedef struct Node* Iter;
+typedef struct Node* NodeHandle;
 typedef struct DisjointSetLinkedList LLDisjointSets;
 
 LLDisjointSets* ll_create(size_t set_count);
