@@ -21,27 +21,27 @@ struct SeparateChainingHashTable {
 };
 SCUnorderedSet* sc_create(void)
 {
-    SCUnorderedSet* table = calloc(1, sizeof(*table));
-    if (table == NULL) {
+    SCUnorderedSet* set = calloc(1, sizeof(*set));
+    if (set == NULL) {
         return NULL;
     }
-    table->buckets = calloc(SC_INITIAL_CAPACITY, sizeof(*table->buckets));
-    if (table->buckets == NULL) {
-        free(table);
+    set->buckets = calloc(SC_INITIAL_CAPACITY, sizeof(*set->buckets));
+    if (set->buckets == NULL) {
+        free(set);
         return NULL;
     }
-    table->capacity = SC_INITIAL_CAPACITY;
-    table->threshold = SC_THRESHOLD;
+    set->capacity = SC_INITIAL_CAPACITY;
+    set->threshold = SC_THRESHOLD;
 
-    return table;
+    return set;
 }
-void sc_destroy(SCUnorderedSet* table)
+void sc_destroy(SCUnorderedSet* set)
 {
-    if (table == NULL) {
+    if (set == NULL) {
         return;
     }
-    for (size_t i = 0; i < table->capacity; i++) {
-        SCNode* current = table->buckets[i];
+    for (size_t i = 0; i < set->capacity; i++) {
+        SCNode* current = set->buckets[i];
 
         while (current != NULL) {
             SCNode* next = current->next;
@@ -49,8 +49,8 @@ void sc_destroy(SCUnorderedSet* table)
             current = next;
         }
     }
-    free(table->buckets);
-    free(table);
+    free(set->buckets);
+    free(set);
 }
 static SCNode* node_create(Item data)
 {
@@ -68,23 +68,23 @@ static size_t sc_hash(int key, size_t capacity)
 {
     return (size_t)key % capacity;
 }
-static bool ensure_capacity(SCUnorderedSet* table)
+static bool ensure_capacity(SCUnorderedSet* set)
 {
-    if (table == NULL) {
+    if (set == NULL) {
         return false;
     }
-    double load_factor = (double)table->size / (double)table->capacity;
-    if (load_factor < table->threshold) {
+    double load_factor = (double)set->size / (double)set->capacity;
+    if (load_factor < set->threshold) {
         return true;
     }
-    size_t new_capacity = table->capacity * 2;
+    size_t new_capacity = set->capacity * 2;
 
     SCNode** new_buckets = calloc(new_capacity, sizeof(*new_buckets));
     if (new_buckets == NULL) {
         return false;
     }
-    for (size_t i = 0; i < table->capacity; i++) {
-        SCNode* current = table->buckets[i];
+    for (size_t i = 0; i < set->capacity; i++) {
+        SCNode* current = set->buckets[i];
 
         while (current != NULL) {
             SCNode* next = current->next;
@@ -100,19 +100,19 @@ static bool ensure_capacity(SCUnorderedSet* table)
             current = next;
         }
     }
-    free(table->buckets);
-    table->buckets = new_buckets;
-    table->capacity = new_capacity;
+    free(set->buckets);
+    set->buckets = new_buckets;
+    set->capacity = new_capacity;
 
     return true;
 }
-bool sc_insert(SCUnorderedSet* table, Item data)
+bool sc_insert(SCUnorderedSet* set, Item data)
 {
-    if (table == NULL) {
+    if (set == NULL) {
         return false;
     }
-    size_t index = sc_hash(data.key, table->capacity);
-    SCNode* current = table->buckets[index];
+    size_t index = sc_hash(data.key, set->capacity);
+    SCNode* current = set->buckets[index];
 
     while (current != NULL) {
 
@@ -126,31 +126,31 @@ bool sc_insert(SCUnorderedSet* table, Item data)
     if (new_node == NULL) {
         return false;
     }
-    if (ensure_capacity(table) == false) {
+    if (ensure_capacity(set) == false) {
         free(new_node);
         return false;
     }
-    index = sc_hash(data.key, table->capacity);
+    index = sc_hash(data.key, set->capacity);
 
-    new_node->next = table->buckets[index];
-    if (table->buckets[index] != NULL) {
-        table->buckets[index]->prev = new_node;
+    new_node->next = set->buckets[index];
+    if (set->buckets[index] != NULL) {
+        set->buckets[index]->prev = new_node;
     }
-    table->buckets[index] = new_node;
-    table->size++;
+    set->buckets[index] = new_node;
+    set->size++;
 
     return true;
 }
-bool sc_search(SCUnorderedSet* table, int key, SCIter* iter_out, Item* data_out)
+bool sc_search(SCUnorderedSet* set, int key, SCIter* iter_out, Item* data_out)
 {
     if (iter_out != NULL) {
         *iter_out = NULL;
     }
-    if (table == NULL) {
+    if (set == NULL) {
         return false;
     }
-    size_t index = sc_hash(key, table->capacity);
-    SCNode* current = table->buckets[index];
+    size_t index = sc_hash(key, set->capacity);
+    SCNode* current = set->buckets[index];
 
     while (current != NULL) {
 
@@ -168,24 +168,13 @@ bool sc_search(SCUnorderedSet* table, int key, SCIter* iter_out, Item* data_out)
     }
     return false;
 }
-static void node_unlink(SCUnorderedSet* table, size_t index, SCNode* node)
+bool sc_delete(SCUnorderedSet* set, int key, Item* data_out)
 {
-    if (node->prev == NULL) {
-        table->buckets[index] = node->next;
-    } else {
-        node->prev->next = node->next;
-    }
-    if (node->next != NULL) {
-        node->next->prev = node->prev;
-    }
-}
-bool sc_delete(SCUnorderedSet* table, int key, Item* data_out)
-{
-    if (table == NULL) {
+    if (set == NULL) {
         return false;
     }
-    size_t index = sc_hash(key, table->capacity);
-    SCNode* target = table->buckets[index];
+    size_t index = sc_hash(key, set->capacity);
+    SCNode* target = set->buckets[index];
 
     while (target != NULL) {
 
@@ -194,9 +183,16 @@ bool sc_delete(SCUnorderedSet* table, int key, Item* data_out)
             if (data_out != NULL) {
                 *data_out = target->data;
             }
-            node_unlink(table, index, target);
+            if (target->prev == NULL) {
+                set->buckets[index] = target->next;
+            } else {
+                target->prev->next = target->next;
+            }
+            if (target->next != NULL) {
+                target->next->prev = target->prev;
+            }
             free(target);
-            table->size--;
+            set->size--;
 
             return true;
         }
@@ -204,19 +200,19 @@ bool sc_delete(SCUnorderedSet* table, int key, Item* data_out)
     }
     return false;
 }
-bool sc_delete_iter(SCUnorderedSet* table, SCIter target, Item* data_out)
+bool sc_delete_iter(SCUnorderedSet* set, SCIter target, Item* data_out)
 {
-    if (table == NULL || target == NULL) {
+    if (set == NULL || target == NULL) {
         return false;
     }
-    size_t index = sc_hash(target->data.key, table->capacity);
+    size_t index = sc_hash(target->data.key, set->capacity);
 
     if (data_out != NULL) {
         *data_out = target->data;
     }
-    node_unlink(table, index, target);
+    node_unlink(set, index, target);
     free(target);
-    table->size--;
+    set->size--;
 
     return true;
 }

@@ -19,43 +19,43 @@ struct LinearProbingHashTable {
 
 LPUnorderedSet* lp_create(void)
 {
-    LPUnorderedSet* table = calloc(1, sizeof(*table));
-    if (table == NULL) {
+    LPUnorderedSet* set = calloc(1, sizeof(*set));
+    if (set == NULL) {
         return NULL;
     }
-    table->capacity = LP_INITIAL_CAPACITY;
-    table->slots = calloc(table->capacity, sizeof(*table->slots));
-    if (table->slots == NULL) {
-        free(table);
+    set->capacity = LP_INITIAL_CAPACITY;
+    set->slots = calloc(set->capacity, sizeof(*set->slots));
+    if (set->slots == NULL) {
+        free(set);
         return NULL;
     }
-    table->threshold = LP_THRESHOLD;
+    set->threshold = LP_THRESHOLD;
 
-    return table;
+    return set;
 }
-void lp_destroy(LPUnorderedSet* table)
+void lp_destroy(LPUnorderedSet* set)
 {
-    if (table == NULL) {
+    if (set == NULL) {
         return;
     }
-    free(table->slots);
-    free(table);
+    free(set->slots);
+    free(set);
 }
 static size_t hash1(int key, size_t capacity)
 {
     return (size_t)key % capacity;
 }
-bool lp_search(LPUnorderedSet* table, int key, size_t* index_out, Item* data_out)
+bool lp_search(LPUnorderedSet* set, int key, size_t* index_out, Item* data_out)
 {
-    if (table == NULL) {
+    if (set == NULL) {
         return false;
     }
-    size_t initial = hash1(key, table->capacity);
+    size_t initial = hash1(key, set->capacity);
     size_t offset = 1;
 
-    for (size_t i = 0; i < table->capacity; i++) {
-        size_t index = (initial + i * offset) % table->capacity;
-        Slot* target = &table->slots[index];
+    for (size_t i = 0; i < set->capacity; i++) {
+        size_t index = (initial + i * offset) % set->capacity;
+        Slot* target = &set->slots[index];
 
         if (target->state == SLOT_EMPTY) {
             return false;
@@ -73,27 +73,27 @@ bool lp_search(LPUnorderedSet* table, int key, size_t* index_out, Item* data_out
     }
     return false;
 }
-static bool ensure_capacity(LPUnorderedSet* table)
+static bool ensure_capacity(LPUnorderedSet* set)
 {
-    if (table == NULL) {
+    if (set == NULL) {
         return false;
     }
-    double used_load_factor = (double)table->used / (double)table->capacity;
-    if (used_load_factor < table->threshold) {
+    double used_load_factor = (double)set->used / (double)set->capacity;
+    if (used_load_factor < set->threshold) {
         return true;
     }
-    size_t new_capacity = table->capacity;
-    double load_factor = (double)table->size / (double)table->capacity;
-    if (load_factor >= table->threshold) {
+    size_t new_capacity = set->capacity;
+    double load_factor = (double)set->size / (double)set->capacity;
+    if (load_factor >= set->threshold) {
         new_capacity *= 2;
     }
     Slot* new_slots = calloc(new_capacity, sizeof(*new_slots));
     if (new_slots == NULL) {
         return false;
     }
-    for (size_t old_index = 0; old_index < table->capacity; old_index++) {
+    for (size_t old_index = 0; old_index < set->capacity; old_index++) {
 
-        Slot* current = &table->slots[old_index];
+        Slot* current = &set->slots[old_index];
 
         if (current->state != SLOT_OCCUPIED) {
             continue;
@@ -110,38 +110,38 @@ static bool ensure_capacity(LPUnorderedSet* table)
 
         new_slots[new_index] = *current;
     }
-    free(table->slots);
-    table->slots = new_slots;
-    table->capacity = new_capacity;
-    table->used = table->size;
+    free(set->slots);
+    set->slots = new_slots;
+    set->capacity = new_capacity;
+    set->used = set->size;
 
     return true;
 }
-bool lp_insert(LPUnorderedSet* table, Item data)
+bool lp_insert(LPUnorderedSet* set, Item data)
 {
-    if (table == NULL) {
+    if (set == NULL) {
         return false;
     }
     size_t index;
-    if (lp_search(table, data.key, &index, NULL)) {
-        table->slots[index].data = data;
+    if (lp_search(set, data.key, &index, NULL)) {
+        set->slots[index].data = data;
         return true;
     }
-    if (ensure_capacity(table) == false) {
+    if (ensure_capacity(set) == false) {
         return false;
     }
-    size_t initial = hash1(data.key, table->capacity);
+    size_t initial = hash1(data.key, set->capacity);
     size_t offset = 1;
 
-    for (size_t i = 0; i < table->capacity; i++) {
-        index = (initial + i * offset) % table->capacity;
-        Slot* slot = &table->slots[index];
+    for (size_t i = 0; i < set->capacity; i++) {
+        index = (initial + i * offset) % set->capacity;
+        Slot* slot = &set->slots[index];
 
         if (slot->state != SLOT_OCCUPIED) {
             slot->data = data;
-            table->size++;
+            set->size++;
             if (slot->state == SLOT_EMPTY) {
-                table->used++;
+                set->used++;
             }
             slot->state = SLOT_OCCUPIED;
 
@@ -150,12 +150,12 @@ bool lp_insert(LPUnorderedSet* table, Item data)
     }
     return false;
 }
-bool lp_delete_at(LPUnorderedSet* table, size_t index, Item* data_out)
+bool lp_delete_at(LPUnorderedSet* set, size_t index, Item* data_out)
 {
-    if (table == NULL || index >= table->capacity) {
+    if (set == NULL || index >= set->capacity) {
         return false;
     }
-    Slot* target = &table->slots[index];
+    Slot* target = &set->slots[index];
     if (target->state != SLOT_OCCUPIED) {
         return false;
     }
@@ -163,18 +163,18 @@ bool lp_delete_at(LPUnorderedSet* table, size_t index, Item* data_out)
         *data_out = target->data;
     }
     target->state = SLOT_DELETED;
-    table->size--;
+    set->size--;
 
     return true;
 }
-bool lp_delete(LPUnorderedSet* table, int key, Item* data_out)
+bool lp_delete(LPUnorderedSet* set, int key, Item* data_out)
 {
-    if (table == NULL) {
+    if (set == NULL) {
         return false;
     }
     size_t index;
-    if (lp_search(table, key, &index, NULL) == false) {
+    if (lp_search(set, key, &index, NULL) == false) {
         return false;
     }
-    return lp_delete_at(table, index, data_out);
+    return lp_delete_at(set, index, data_out);
 }

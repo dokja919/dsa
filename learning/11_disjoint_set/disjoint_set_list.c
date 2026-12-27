@@ -6,7 +6,7 @@
 typedef struct ListSet ListSet;
 
 typedef struct ListNode {
-    Element element;
+    LElement element;
     struct ListNode* next;
     ListSet* set;
 } Node;
@@ -14,7 +14,7 @@ typedef struct ListNode {
 struct ListSet {
     Node* head;
     Node* tail;
-    size_t size;
+    size_t element_size;
 };
 
 struct DisjointSetList {
@@ -53,7 +53,7 @@ static Node* find_node(LDisjointSet* ds, int key)
     }
     return NULL;
 }
-bool l_make_set(LDisjointSet* ds, Element element)
+bool l_make_set(LDisjointSet* ds, LElement element)
 {
     if (ds == NULL || ds->nodes == NULL ||
         ds->node_count >= ds->capacity) {
@@ -72,15 +72,16 @@ bool l_make_set(LDisjointSet* ds, Element element)
     new_node->element = element;
     new_node->next = NULL;
     new_node->set = new_set;
+
     ds->nodes[ds->node_count++] = new_node;
 
     new_set->head = new_node;
     new_set->tail = new_node;
-    new_set->size = 1;
+    new_set->element_size = 1;
 
     return true;
 }
-bool l_find_handle(NodeHandle handle, NodeHandle* root_handle_out, Element* root_element_out)
+bool l_find_handle(NodeHandle handle, NodeHandle* root_handle_out, LElement* root_element_out)
 {
     if (handle == NULL || handle->set == NULL ||
         handle->set->head == NULL) {
@@ -95,7 +96,7 @@ bool l_find_handle(NodeHandle handle, NodeHandle* root_handle_out, Element* root
     }
     return true;
 }
-bool l_find(LDisjointSet* ds, int key, NodeHandle* root_handle_out, Element* root_element_out)
+bool l_find(LDisjointSet* ds, int key, NodeHandle* root_handle_out, LElement* root_element_out)
 {
     if (ds == NULL) {
         return false;
@@ -117,7 +118,7 @@ static bool union_nodes(LDisjointSet* ds, Node* node_a, Node* node_b)
     if (set_a == set_b) {
         return true;
     }
-    if (set_a->size < set_b->size) {
+    if (set_a->element_size < set_b->element_size) {
         ListSet* temp = set_a;
         set_a = set_b;
         set_b = temp;
@@ -132,7 +133,7 @@ static bool union_nodes(LDisjointSet* ds, Node* node_a, Node* node_b)
         set_a->tail->next = set_b->head;
     }
     set_a->tail = set_b->tail;
-    set_a->size += set_b->size;
+    set_a->element_size += set_b->element_size;
 
     free(set_b);
 

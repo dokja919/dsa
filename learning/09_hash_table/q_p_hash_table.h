@@ -8,10 +8,10 @@
 typedef struct QuadraticProbingHashTable QPUnorderedSet;
 
 QPUnorderedSet* qp_create(void);
-void qp_destroy(QPUnorderedSet* table);
-bool qp_search(QPUnorderedSet* table, int key, size_t* index_out, Item* data_out);
-bool qp_insert(QPUnorderedSet* table, Item data);
-bool qp_delete_at(QPUnorderedSet* table, size_t index_out, Item* data_out);
-bool qp_delete(QPUnorderedSet* table, int key, Item* data_out);
+void qp_destroy(QPUnorderedSet* set);
+bool qp_search(QPUnorderedSet* set, int key, size_t* index_out, Item* data_out);
+bool qp_insert(QPUnorderedSet* set, Item data);
+bool qp_delete_at(QPUnorderedSet* set, size_t index_out, Item* data_out);
+bool qp_delete(QPUnorderedSet* set, int key, Item* data_out);
 
 #endif /* QUADRATIC_PROBING_HASH_TABLE_H */

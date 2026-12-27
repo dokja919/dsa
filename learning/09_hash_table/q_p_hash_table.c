@@ -18,27 +18,27 @@ struct QuadraticProbingHashTable {
 
 QPUnorderedSet* qp_create(void)
 {
-    QPUnorderedSet* table = calloc(1, sizeof(*table));
-    if (table == NULL) {
+    QPUnorderedSet* set = calloc(1, sizeof(*set));
+    if (set == NULL) {
         return NULL;
     }
-    table->capacity = QP_INITIAL_CAPACITY;
-    table->slots = calloc(table->capacity, sizeof(*table->slots));
-    if (table->slots == NULL) {
-        free(table);
+    set->capacity = QP_INITIAL_CAPACITY;
+    set->slots = calloc(set->capacity, sizeof(*set->slots));
+    if (set->slots == NULL) {
+        free(set);
         return NULL;
     }
-    table->threshold = QP_THRESHOLD;
+    set->threshold = QP_THRESHOLD;
 
-    return table;
+    return set;
 }
-void qp_destroy(QPUnorderedSet* table)
+void qp_destroy(QPUnorderedSet* set)
 {
-    if (table == NULL) {
+    if (set == NULL) {
         return;
     }
-    free(table->slots);
-    free(table);
+    free(set->slots);
+    free(set);
 }
 static size_t hash1(int key, size_t capacity)
 {
@@ -48,18 +48,18 @@ static size_t probe_count(size_t capacity)
 {
     return capacity / 2 + 1;
 }
-bool qp_search(QPUnorderedSet* table, int key, size_t* index_out, Item* data_out)
+bool qp_search(QPUnorderedSet* set, int key, size_t* index_out, Item* data_out)
 {
-    if (table == NULL) {
+    if (set == NULL) {
         return false;
     }
-    size_t initial = hash1(key, table->capacity);
-    size_t n = probe_count(table->capacity);
+    size_t initial = hash1(key, set->capacity);
+    size_t n = probe_count(set->capacity);
 
     for (size_t i = 0; i < n; ++i) {
         size_t offset = i;
-        size_t index = (initial + i * offset) % table->capacity;
-        Slot* target = &table->slots[index];
+        size_t index = (initial + i * offset) % set->capacity;
+        Slot* target = &set->slots[index];
 
         if (target->state == SLOT_EMPTY) {
             return false;
@@ -104,20 +104,20 @@ static size_t next_prime(size_t value)
     }
     return value;
 }
-static bool ensure_capacity(QPUnorderedSet* table)
+static bool ensure_capacity(QPUnorderedSet* set)
 {
-    if (table == NULL) {
+    if (set == NULL) {
         return false;
     }
-    double used_load_factor = (double)table->used / (double)table->capacity;
-    if (used_load_factor < table->threshold) {
+    double used_load_factor = (double)set->used / (double)set->capacity;
+    if (used_load_factor < set->threshold) {
         return true;
     }
-    size_t new_capacity = table->capacity;
-    double load_factor = (double)table->size / (double)table->capacity;
+    size_t new_capacity = set->capacity;
+    double load_factor = (double)set->size / (double)set->capacity;
 
-    if (load_factor >= table->threshold) {
-        new_capacity = next_prime(table->capacity * 2);
+    if (load_factor >= set->threshold) {
+        new_capacity = next_prime(set->capacity * 2);
     }
     Slot* new_slots = calloc(new_capacity, sizeof(*new_slots));
     if (new_slots == NULL) {
@@ -125,9 +125,9 @@ static bool ensure_capacity(QPUnorderedSet* table)
     }
     size_t n = probe_count(new_capacity);
 
-    for (size_t old_index = 0; old_index < table->capacity; old_index++) {
+    for (size_t old_index = 0; old_index < set->capacity; old_index++) {
 
-        Slot* current = &table->slots[old_index];
+        Slot* current = &set->slots[old_index];
 
         if (current->state != SLOT_OCCUPIED) {
             continue;
@@ -150,39 +150,39 @@ static bool ensure_capacity(QPUnorderedSet* table)
             return false;
         }
     }
-    free(table->slots);
-    table->slots = new_slots;
-    table->capacity = new_capacity;
-    table->used = table->size;
+    free(set->slots);
+    set->slots = new_slots;
+    set->capacity = new_capacity;
+    set->used = set->size;
 
     return true;
 }
-bool qp_insert(QPUnorderedSet* table, Item data)
+bool qp_insert(QPUnorderedSet* set, Item data)
 {
-    if (table == NULL) {
+    if (set == NULL) {
         return false;
     }
     size_t index;
-    if (qp_search(table, data.key, &index, NULL)) {
-        table->slots[index].data = data;
+    if (qp_search(set, data.key, &index, NULL)) {
+        set->slots[index].data = data;
         return true;
     }
-    if (!ensure_capacity(table)) {
+    if (!ensure_capacity(set)) {
         return false;
     }
-    size_t initial = hash1(data.key, table->capacity);
-    size_t n = probe_count(table->capacity);
+    size_t initial = hash1(data.key, set->capacity);
+    size_t n = probe_count(set->capacity);
 
     for (size_t i = 0; i < n; ++i) {
         size_t offset = i;
-        index = (initial + i * offset) % table->capacity;
-        Slot* slot = &table->slots[index];
+        index = (initial + i * offset) % set->capacity;
+        Slot* slot = &set->slots[index];
 
         if (slot->state != SLOT_OCCUPIED) {
             slot->data = data;
-            table->size++;
+            set->size++;
             if (slot->state == SLOT_EMPTY) {
-                table->used++;
+                set->used++;
             }
             slot->state = SLOT_OCCUPIED;
 
@@ -191,12 +191,12 @@ bool qp_insert(QPUnorderedSet* table, Item data)
     }
     return false;
 }
-bool qp_delete_at(QPUnorderedSet* table, size_t index, Item* data_out)
+bool qp_delete_at(QPUnorderedSet* set, size_t index, Item* data_out)
 {
-    if (table == NULL || index >= table->capacity) {
+    if (set == NULL || index >= set->capacity) {
         return false;
     }
-    Slot* target = &table->slots[index];
+    Slot* target = &set->slots[index];
     if (target->state != SLOT_OCCUPIED) {
         return false;
     }
@@ -204,18 +204,18 @@ bool qp_delete_at(QPUnorderedSet* table, size_t index, Item* data_out)
         *data_out = target->data;
     }
     target->state = SLOT_DELETED;
-    table->size--;
+    set->size--;
 
     return true;
 }
-bool qp_delete(QPUnorderedSet* table, int key, Item* data_out)
+bool qp_delete(QPUnorderedSet* set, int key, Item* data_out)
 {
-    if (table == NULL) {
+    if (set == NULL) {
         return false;
     }
     size_t index;
-    if (!qp_search(table, key, &index, NULL)) {
+    if (!qp_search(set, key, &index, NULL)) {
         return false;
     }
-    return qp_delete_at(table, index, data_out);
+    return qp_delete_at(set, index, data_out);
 }

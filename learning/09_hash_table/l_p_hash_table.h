@@ -8,10 +8,10 @@
 typedef struct LinearProbingHashTable LPUnorderedSet;
 
 LPUnorderedSet* lp_create(void);
-void lp_destroy(LPUnorderedSet* table);
-bool lp_insert(LPUnorderedSet* table, Item data);
-bool lp_search(LPUnorderedSet* table, int key, size_t* index_out, Item* data_out);
-bool lp_delete_at(LPUnorderedSet* table, size_t index, Item* data_out);
-bool lp_delete(LPUnorderedSet* table, int key, Item* data_out);
+void lp_destroy(LPUnorderedSet* set);
+bool lp_insert(LPUnorderedSet* set, Item data);
+bool lp_search(LPUnorderedSet* set, int key, size_t* index_out, Item* data_out);
+bool lp_delete_at(LPUnorderedSet* set, size_t index, Item* data_out);
+bool lp_delete(LPUnorderedSet* set, int key, Item* data_out);
 
 #endif // !LINEAR_PROBING_HASH_TABLE_H

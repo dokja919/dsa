@@ -4,7 +4,7 @@
 
 void l_test(void)
 {
-    Element elements[] = { 10, 20, 30, 40 };
+    LElement elements[] = { 10, 20, 30, 40 };
     size_t count = sizeof(elements) / sizeof(elements[0]);
     LDisjointSet* sets = l_create(count);
     if (sets == NULL) {
@@ -21,7 +21,7 @@ void l_test(void)
         l_print_set(sets, elements[i]);
     }
     NodeHandle handle_a, handle_b;
-    Element root_element;
+    LElement root_element;
     bool are_same;
 
     printf("\n[FIND(10)]\n");
@@ -70,7 +70,7 @@ void l_test(void)
 }
 void f_test(void)
 {
-    Element elements[] = { 10, 20, 30, 40 };
+    LElement elements[] = { 10, 20, 30, 40 };
     size_t count = sizeof(elements) / sizeof(elements[0]);
     FDisjointSets* sets = f_create(count);
     if (sets == NULL) {

@@ -16,13 +16,13 @@ struct BinarySearchTree {
 
 BSOrderedSet* bs_create(void)
 {
-    BSOrderedSet* tree = malloc(sizeof(*tree));
-    if (tree == NULL) {
+    BSOrderedSet* set = malloc(sizeof(*set));
+    if (set == NULL) {
         return NULL;
     }
-    tree->root = NULL;
+    set->root = NULL;
 
-    return tree;
+    return set;
 }
 static void subtree_destroy(BSNode* root)
 {
@@ -53,13 +53,13 @@ static void subtree_destroy(BSNode* root)
         }
     }
 }
-void bs_destroy(BSOrderedSet* tree)
+void bs_destroy(BSOrderedSet* set)
 {
-    if (tree == NULL) {
+    if (set == NULL) {
         return;
     }
-    subtree_destroy(tree->root);
-    free(tree);
+    subtree_destroy(set->root);
+    free(set);
 }
 static BSNode* node_create(BSItem data)
 {
@@ -74,13 +74,13 @@ static BSNode* node_create(BSItem data)
 
     return new_node;
 }
-bool bs_insert(BSOrderedSet* tree, BSItem data)
+bool bs_insert(BSOrderedSet* set, BSItem data)
 {
-    if (tree == NULL) {
+    if (set == NULL) {
         return false;
     }
     BSNode* parent = NULL;
-    BSNode* current = tree->root;
+    BSNode* current = set->root;
 
     while (current != NULL) {
         parent = current;
@@ -101,7 +101,7 @@ bool bs_insert(BSOrderedSet* tree, BSItem data)
     new_node->parent = parent;
 
     if (parent == NULL) {
-        tree->root = new_node;
+        set->root = new_node;
     } else if (data.key < parent->data.key) {
         parent->left = new_node;
     } else {
@@ -109,12 +109,12 @@ bool bs_insert(BSOrderedSet* tree, BSItem data)
     }
     return true;
 }
-static void transplant(BSOrderedSet* tree, BSNode* old_child, BSNode* new_child)
+static void transplant(BSOrderedSet* set, BSNode* old_child, BSNode* new_child)
 {
     BSNode* parent = old_child->parent;
 
     if (parent == NULL) {
-        tree->root = new_child;
+        set->root = new_child;
     } else if (old_child == parent->left) {
         parent->left = new_child;
     } else {
@@ -124,15 +124,15 @@ static void transplant(BSOrderedSet* tree, BSNode* old_child, BSNode* new_child)
         new_child->parent = parent;
     }
 }
-bool bs_search(BSOrderedSet* tree, int key, BSIter* iter_out, BSItem* data_out)
+bool bs_search(BSOrderedSet* set, int key, BSIter* iter_out, BSItem* data_out)
 {
     if (iter_out != NULL) {
         *iter_out = NULL;
     }
-    if (tree == NULL) {
+    if (set == NULL) {
         return false;
     }
-    BSNode* target = tree->root;
+    BSNode* target = set->root;
 
     while (target != NULL) {
         if (key < target->data.key) {
@@ -151,7 +151,7 @@ bool bs_search(BSOrderedSet* tree, int key, BSIter* iter_out, BSItem* data_out)
     }
     return false;
 }
-static bool delete_node(BSOrderedSet* tree, BSNode* target, BSItem* data_out)
+static bool delete_node(BSOrderedSet* set, BSNode* target, BSItem* data_out)
 {
     if (data_out != NULL) {
         *data_out = target->data;
@@ -159,7 +159,7 @@ static bool delete_node(BSOrderedSet* tree, BSNode* target, BSItem* data_out)
     // 2. 자식이 0개 또는 1개인 경우
     if (target->left == NULL || target->right == NULL) {
         BSNode* child = target->left ? target->left : target->right;
-        transplant(tree, target, child);
+        transplant(set, target, child);
         free(target);
         return true;
     }
@@ -171,13 +171,13 @@ static bool delete_node(BSOrderedSet* tree, BSNode* target, BSItem* data_out)
     }
     // 4. 후계자를 원래 위치에서 분리
     if (succ->parent != target) {
-        transplant(tree, succ, succ->right);
+        transplant(set, succ, succ->right);
 
         succ->right = target->right;
         succ->right->parent = succ;
     }
     // 5. 후계자를 삭제 위치에 연결
-    transplant(tree, target, succ);
+    transplant(set, target, succ);
 
     succ->left = target->left;
     succ->left->parent = succ;
@@ -186,24 +186,24 @@ static bool delete_node(BSOrderedSet* tree, BSNode* target, BSItem* data_out)
 
     return true;
 }
-bool bs_delete(BSOrderedSet* tree, int key, BSItem* data_out)
+bool bs_delete(BSOrderedSet* set, int key, BSItem* data_out)
 {
-    if (tree == NULL) {
+    if (set == NULL) {
         return false;
     }
     // 1. 삭제할 노드 탐색
     BSNode* target;
-    if (bs_search(tree, key, &target, NULL) == false) {
+    if (bs_search(set, key, &target, NULL) == false) {
         return false;
     }
-    return delete_node(tree, target, data_out);
+    return delete_node(set, target, data_out);
 }
-bool bs_delete_iter(BSOrderedSet* tree, BSIter target, BSItem* data_out)
+bool bs_delete_iter(BSOrderedSet* set, BSIter target, BSItem* data_out)
 {
-    if (tree == NULL || target == NULL) {
+    if (set == NULL || target == NULL) {
         return false;
     }
-    return delete_node(tree, target, data_out);
+    return delete_node(set, target, data_out);
 }
 static void inorder(BSNode* node)
 {
@@ -214,11 +214,11 @@ static void inorder(BSNode* node)
     printf("%d ", node->data.key);
     inorder(node->right);
 }
-void bs_print(BSOrderedSet* tree)
+void bs_print(BSOrderedSet* set)
 {
-    if (tree == NULL) {
+    if (set == NULL) {
         return;
     }
-    inorder(tree->root);
+    inorder(set->root);
     printf("\n");
 }

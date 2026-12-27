@@ -8,10 +8,10 @@
 typedef struct DoubleHashingHashTable DHUnorderedSet;
 
 DHUnorderedSet* dh_create(void);
-void dh_destroy(DHUnorderedSet* table);
-bool dh_search(DHUnorderedSet* table, int key, size_t* index_out, Item* data_out);
-bool dh_insert(DHUnorderedSet* table, Item data);
-bool dh_delete_at(DHUnorderedSet* table, size_t index, Item* data_out);
-bool dh_delete(DHUnorderedSet* table, int key, Item* data_out);
+void dh_destroy(DHUnorderedSet* set);
+bool dh_search(DHUnorderedSet* set, int key, size_t* index_out, Item* data_out);
+bool dh_insert(DHUnorderedSet* set, Item data);
+bool dh_delete_at(DHUnorderedSet* set, size_t index, Item* data_out);
+bool dh_delete(DHUnorderedSet* set, int key, Item* data_out);
 
 #endif // !DOUBLE_HASHING_HASH_TABLE_H

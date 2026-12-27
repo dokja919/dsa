@@ -12,120 +12,120 @@ struct BinaryHeap {
 
 BPriorityQueue* b_create(void)
 {
-    BPriorityQueue* heap = calloc(1, sizeof(*heap));
-    if (heap == NULL) {
+    BPriorityQueue* pq = calloc(1, sizeof(*pq));
+    if (pq == NULL) {
         return NULL;
     }
-    heap->capacity = INITIAL_CAPACITY;
-    heap->items = calloc(heap->capacity, sizeof(BItem));
-    if (heap->items == NULL) {
-        free(heap);
+    pq->capacity = INITIAL_CAPACITY;
+    pq->items = calloc(pq->capacity, sizeof(BItem));
+    if (pq->items == NULL) {
+        free(pq);
         return NULL;
     }
-    return heap;
+    return pq;
 }
-void b_destroy(BPriorityQueue* heap)
+void b_destroy(BPriorityQueue* pq)
 {
-    if (heap == NULL) {
+    if (pq == NULL) {
         return;
     }
-    free(heap->items);
-    free(heap);
+    free(pq->items);
+    free(pq);
 }
-static bool ensure_capacity(BPriorityQueue* heap)
+static bool ensure_capacity(BPriorityQueue* pq)
 {
-    if (heap == NULL) {
+    if (pq == NULL) {
         return false;
     }
-    if (heap->size < heap->capacity) {
+    if (pq->size < pq->capacity) {
         return true;
     }
-    size_t new_capacity = heap->capacity * 2;
+    size_t new_capacity = pq->capacity * 2;
 
-    BItem* new_items = realloc(heap->items, sizeof(*new_items) * new_capacity);
+    BItem* new_items = realloc(pq->items, sizeof(*new_items) * new_capacity);
     if (new_items == NULL) {
         return false;
     }
-    heap->items = new_items;
-    heap->capacity = new_capacity;
+    pq->items = new_items;
+    pq->capacity = new_capacity;
 
     return true;
 }
-bool b_push(BPriorityQueue* heap, BItem data)
+bool b_push(BPriorityQueue* pq, BItem data)
 {
-    if (heap == NULL) {
+    if (pq == NULL) {
         return false;
     }
-    if (ensure_capacity(heap) == false) {
+    if (ensure_capacity(pq) == false) {
         return false;
     }
-    size_t index = heap->size;
+    size_t index = pq->size;
 
     while (index > 0) {
         size_t parent = (index - 1) / 2;
 
-        if (data.priority <= heap->items[parent].priority) {
+        if (data.priority <= pq->items[parent].priority) {
             break;
         }
-        heap->items[index] = heap->items[parent];
+        pq->items[index] = pq->items[parent];
         index = parent;
     }
-    heap->items[index] = data;
-    heap->size++;
+    pq->items[index] = data;
+    pq->size++;
 
     return true;
 }
-bool b_peek(BPriorityQueue* heap, BItem* data_out)
+bool b_peek(BPriorityQueue* pq, BItem* data_out)
 {
-    if (heap == NULL || heap->size == 0) {
+    if (pq == NULL || pq->size == 0) {
         return false;
     }
-    *data_out = heap->items[0];
+    *data_out = pq->items[0];
 
     return true;
 }
-static void heapify(BPriorityQueue* heap, size_t parent)
+static void heapify(BPriorityQueue* pq, size_t parent)
 {
     size_t left = 2 * parent + 1;
-    if (left >= heap->size) {
+    if (left >= pq->size) {
         return;
     }
     size_t right = left + 1;
     size_t higher = left;
 
-    if (right < heap->size && heap->items[right].priority > heap->items[left].priority) {
+    if (right < pq->size && pq->items[right].priority > pq->items[left].priority) {
         higher = right;
     }
-    if (heap->items[parent].priority >= heap->items[higher].priority) {
+    if (pq->items[parent].priority >= pq->items[higher].priority) {
         return;
     }
-    BItem temp = heap->items[parent];
-    heap->items[parent] = heap->items[higher];
-    heap->items[higher] = temp;
+    BItem temp = pq->items[parent];
+    pq->items[parent] = pq->items[higher];
+    pq->items[higher] = temp;
 
-    heapify(heap, higher);
+    heapify(pq, higher);
 }
-bool b_pop(BPriorityQueue* heap, BItem* data_out)
+bool b_pop(BPriorityQueue* pq, BItem* data_out)
 {
-    if (heap == NULL || heap->size == 0) {
+    if (pq == NULL || pq->size == 0) {
         return false;
     }
     if (data_out != NULL) {
-        *data_out = heap->items[0];
+        *data_out = pq->items[0];
     }
-    heap->size--;
+    pq->size--;
 
-    if (heap->size > 0) {
-        heap->items[0] = heap->items[heap->size];
-        heapify(heap, 0);
+    if (pq->size > 0) {
+        pq->items[0] = pq->items[pq->size];
+        heapify(pq, 0);
     }
     return true;
 }
-bool b_is_empty(BPriorityQueue* heap)
+bool b_is_empty(BPriorityQueue* pq)
 {
-    return heap == NULL || heap->size == 0;
+    return pq == NULL || pq->size == 0;
 }
-size_t b_size(BPriorityQueue* heap)
+size_t b_size(BPriorityQueue* pq)
 {
-    return heap ? heap->size : 0;
+    return pq ? pq->size : 0;
 }
