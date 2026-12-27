@@ -1,5 +1,4 @@
 #include "array_list.h"
-#include "circular_doubly_linked_list.h"
 #include "circular_linked_list.h"
 #include "doubly_linked_list.h"
 #include "singly_linked_list.h"
@@ -49,28 +48,6 @@ void sl_test(void)
 
     printf("\nDestroying List...\n");
     sl_destroy(list);
-}
-void cl_test(void)
-{
-    CLList* list = cl_create();
-    if (list == NULL) {
-        return;
-    }
-    for (int i = 5; i > 0; i--) {
-        cl_insert_at(list, cl_size(list), i);
-    }
-    cl_insert_at(list, cl_size(list), -1);
-    cl_insert_at(list, cl_size(list), -2);
-
-    cl_print(list);
-
-    printf("\nInserting 3000 At [2]...\n\n");
-    cl_insert_at(list, 2, 3000);
-
-    cl_print(list);
-
-    printf("\nDestroying List...\n");
-    cl_destroy(list);
 }
 void dl_test(void)
 {
@@ -149,12 +126,9 @@ int main(void)
         sl_test();
         break;
     case 2:
-        cl_test();
-        break;
-    case 3:
         dl_test();
         break;
-    case 4:
+    case 3:
         cdl_test();
         break;
     }

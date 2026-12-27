@@ -1,136 +1,175 @@
-#include "circular_linked_list.h"
+#include "circular_doubly_linked_list.h"
 #include <stdio.h>
 #include <stdlib.h>
 
-typedef struct CLNode {
-    CLItem data;
-    struct CLNode* next;
-} CLNode;
+typedef struct CDLNode {
+    CDLItem data;
+    struct CDLNode* next;
+    struct CDLNode* prev;
+} CDLNode;
 
-struct CircularLinkedList {
-    CLNode* tail;
+struct CircularDoublyLinkedList {
+    CDLNode* sentinel;
     size_t size;
 };
 
-CLList* cl_create(void)
+static CDLNode* node_create(CDLItem data)
 {
-    CLList* list = malloc(sizeof(*list));
-    if (list == NULL) {
-        return NULL;
-    }
-
-    list->size = 0;
-    list->tail = NULL;
-
-    return list;
-}
-static CLNode* node_create(int value)
-{
-    CLNode* new_node = malloc(sizeof(*new_node));
+    CDLNode* new_node = malloc(sizeof(*new_node));
     if (new_node == NULL) {
         return NULL;
     }
-
-    new_node->data = value;
+    new_node->data = data;
+    new_node->prev = NULL;
     new_node->next = NULL;
 
     return new_node;
 }
-void cl_insert_at(CLList* list, size_t index, int value)
+CDLList* cdl_create(void)
 {
-    if (list == NULL || index > list->size) {
-        return;
+    CDLList* list = calloc(1, sizeof(*list));
+    if (list == NULL) {
+        return NULL;
     }
-    CLNode* new_node = node_create(value);
-    if (new_node == NULL) {
-        return;
+    list->sentinel = node_create(0);
+    if (list->sentinel == NULL) {
+        free(list);
+        return NULL;
     }
-    if (list->tail == NULL) {
-        new_node->next = new_node;
-        list->tail = new_node;
-    } else {
-        CLNode* prev = list->tail;
+    list->sentinel->next = list->sentinel;
+    list->sentinel->prev = list->sentinel;
 
-        for (size_t i = 0; i < index; i++) {
-            prev = prev->next;
-        }
-        new_node->next = prev->next;
-        prev->next = new_node;
-
-        if (prev == list->tail) {
-            list->tail = new_node;
-        }
-    }
-    list->size++;
+    return list;
 }
-CLItem cl_delete_at(CLList* list, size_t index)
+bool cdl_insert_before_node(CDLList* list, CDLNodeHandle next_node, CDLItem data)
 {
-    if (list == NULL || index >= list->size) {
-        return 0;
+    if (list == NULL || next_node == NULL || next_node == list->sentinel) {
+        return false;
     }
-    CLNode* prev = list->tail;
-
-    for (size_t i = 0; i < index; i++) {
-        prev = prev->next;
+    CDLNode* new_node = node_create(data);
+    if (new_node == NULL) {
+        return false;
     }
-    CLNode* target = prev->next;
+    insert_node_before(list, next_node, new_node);
 
-    if (prev == target) {
-        list->tail = NULL;
-    } else {
-        prev->next = target->next;
-
-        if (list->tail == target) {
-            list->tail = prev;
+    return true;
+}
+static CDLNode* search_node(CDLList* list, int key)
+{
+    if (list == NULL) {
+        return NULL;
+    }
+    for (CDLNode* current = list->sentinel->next;
+         current != list->sentinel;
+         current = current->next) {
+        if (current->data == key) {
+            return current;
         }
     }
-    CLItem data = target->data;
+    return NULL;
+}
+bool cdl_insert_before(CDLList* list, CDLItem next_data, CDLItem data)
+{
+    if (list == NULL) {
+        return false;
+    }
+    CDLNode* target = search_node(list, next_data);
+
+    return cdl_insert_before_node(list, target, data);
+}
+bool cdl_delete_node(CDLList* list, CDLNodeHandle target, CDLItem* data_out)
+{
+    if (list == NULL || target == NULL || target == list->sentinel) {
+        return false;
+    }
+    if (data_out != NULL) {
+        *data_out = target->data;
+    }
+    target->prev->next = target->next;
+    target->next->prev = target->prev;
+
     free(target);
     list->size--;
-    return data;
+
+    return true;
 }
-void cl_destroy(CLList* list)
+bool cdl_delete(CDLList* list, int key, CDLItem* data_out)
+{
+    if (list == NULL) {
+        return false;
+    }
+    CDLNode* target = search_node(list, key);
+
+    return cdl_delete_node(list, target, data_out);
+}
+bool cdl_get(CDLList* list, CDLNodeHandle handle, CDLItem* data_out)
+{
+    if (list == NULL || handle == NULL ||
+        handle == list->sentinel || data_out == NULL) {
+        return false;
+    }
+    *data_out = handle->data;
+
+    return true;
+}
+bool cdl_set(CDLNodeHandle handle, CDLItem data)
+{
+    if (handle == NULL) {
+        return false;
+    }
+    handle->data = data;
+
+    return true;
+}
+bool cdl_search(CDLList* list, int key, CDLNodeHandle* handle_out, CDLItem* data_out)
+{
+    if (handle_out != NULL) {
+        *handle_out = NULL;
+    }
+    if (list == NULL) {
+        return false;
+    }
+    for (CDLNode* target = list->sentinel->next; target != list->sentinel; target = target->next) {
+        if (target->data == key) {
+
+            if (handle_out != NULL) {
+                *handle_out = target;
+            }
+            if (data_out != NULL) {
+                *data_out = target->data;
+            }
+            return true;
+        }
+    }
+    return false;
+}
+size_t cdl_size(CDLList* list)
+{
+    return list != NULL ? list->size : 0;
+}
+void cdl_print(CDLList* list)
 {
     if (list == NULL) {
         return;
     }
-
-    while (list->tail) {
-        cl_delete_at(list, 0);
+    CDLNode* current = list->sentinel->next;
+    while (current != list->sentinel) {
+        printf("<- %d ->", current->data);
+        current = current->next;
     }
-    free(list);
+    printf("<- head\n");
 }
-CLItem cl_get(CLList* list, size_t index)
+void cdl_destroy(CDLList* list)
 {
-    if (list == NULL || index >= list->size) {
-        return 0;
-    }
-
-    if (index == list->size - 1) {
-        return list->tail->data;
-    }
-
-    CLNode* target = list->tail->next;
-    for (size_t i = 0; i < index; i++) {
-        target = target->next;
-    }
-    return target->data;
-}
-void cl_print(CLList* list)
-{
-    if (list == NULL || list->tail == NULL) {
+    if (list == NULL) {
         return;
     }
-    CLNode* current = list->tail->next;
-
-    do {
-        printf("%d -> ", current->data);
-        current = current->next;
-    } while (current != list->tail->next);
-
-    printf("head\n");
-}
-size_t cl_size(CLList* list)
-{
-    return list ? list->size : 0;
+    CDLNode* current = list->sentinel->next;
+    while (current != list->sentinel) {
+        CDLNode* next_node = current->next;
+        free(current);
+        current = next_node;
+    }
+    free(list->sentinel);
+    free(list);
 }

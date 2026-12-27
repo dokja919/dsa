@@ -1,18 +1,25 @@
 #ifndef CIRCULAR_LINKED_LIST_H
 #define CIRCULAR_LINKED_LIST_H
 
+#include <stdbool.h>
 #include <stddef.h>
 
-typedef int CLItem;
-typedef struct CircularLinkedList CLList;
+typedef int CDLItem;
+typedef struct CDLNode* CDLNodeHandle;
+typedef struct CircularDoublyLinkedList CDLList;
 
-void cl_insert_at(CLList *list, size_t index, int value);
-CLItem cl_delete_at(CLList *list, size_t index);
-CLItem cl_get(CLList *list, size_t index);
-size_t cl_size(CLList *list);
-void cl_print(CLList *list);
+CDLList* cdl_create(void);
 
-CLList *cl_create(void);
-void cl_destroy(CLList *list);
+bool cdl_insert_before_node(CDLList* list, CDLNodeHandle handle, CDLItem data);
+bool cdl_insert_before(CDLList* list, CDLItem target_value, CDLItem data);
+bool cdl_delete_node(CDLList* list, CDLNodeHandle handle, CDLItem* data_out);
+bool cdl_delete(CDLList* list, CDLItem value, CDLItem* data_out);
+bool cdl_search(CDLList* list, int value, CDLNodeHandle* handle_out, CDLItem* data_out);
+bool cdl_get(CDLList* list, CDLNodeHandle handle, CDLItem* data_out);
+bool cdl_set(CDLNodeHandle handle, CDLItem data);
+
+size_t cdl_size(CDLList* list);
+void cdl_print(CDLList* list);
+void cdl_destroy(CDLList* list);
 
 #endif
