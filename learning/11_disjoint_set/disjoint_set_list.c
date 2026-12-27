@@ -41,7 +41,7 @@ LDisjointSet* l_create(size_t capacity)
 
     return sets;
 }
-static Node* find_node(LDisjointSet* ds, int key)
+static Node* search(LDisjointSet* ds, int key)
 {
     if (ds == NULL || ds->nodes == NULL) {
         return NULL;
@@ -59,7 +59,7 @@ bool l_make_set(LDisjointSet* ds, LElement element)
         ds->node_count >= ds->capacity) {
         return false;
     }
-    if (find_node(ds, element) != NULL) {
+    if (search(ds, element) != NULL) {
         return false;
     }
     Node* new_node = malloc(sizeof(*new_node));
@@ -83,14 +83,14 @@ bool l_make_set(LDisjointSet* ds, LElement element)
 }
 bool l_find_handle(NodeHandle handle, NodeHandle* root_handle_out, LElement* root_element_out)
 {
-    if (handle == NULL || handle->set == NULL ||
+    if (handle == NULL || root_handle_out == NULL || handle->set == NULL ||
         handle->set->head == NULL) {
         return false;
     }
     Node* root_handle = handle->set->head;
-    if (root_handle_out != NULL) {
-        *root_handle_out = root_handle;
-    }
+
+    *root_handle_out = root_handle;
+
     if (root_element_out != NULL) {
         *root_element_out = root_handle->element;
     }
@@ -101,13 +101,13 @@ bool l_find(LDisjointSet* ds, int key, NodeHandle* root_handle_out, LElement* ro
     if (ds == NULL) {
         return false;
     }
-    Node* handle = find_node(ds, key);
+    Node* handle = search(ds, key);
     if (handle == NULL) {
         return false;
     }
     return l_find_handle(handle, root_handle_out, root_element_out);
 }
-static bool union_nodes(LDisjointSet* ds, Node* node_a, Node* node_b)
+static bool union_nodes(Node* node_a, Node* node_b)
 {
     if (node_a == NULL || node_b == NULL ||
         node_a->set == NULL || node_b->set == NULL) {
@@ -144,21 +144,22 @@ bool l_union_handles(LDisjointSet* ds, NodeHandle handle_a, NodeHandle handle_b)
     if (ds == NULL) {
         return false;
     }
-    return union_nodes(ds, handle_a, handle_b);
+    return union_nodes(handle_a, handle_b);
 }
 bool l_union(LDisjointSet* ds, int key_a, int key_b)
 {
     if (ds == NULL) {
         return false;
     }
-    Node* node_a = find_node(ds, key_a);
-    Node* node_b = find_node(ds, key_b);
+    Node* node_a = search(ds, key_a);
+    Node* node_b = search(ds, key_b);
 
-    return union_nodes(ds, node_a, node_b);
+    return union_nodes(node_a, node_b);
 }
 bool l_are_same_handles(NodeHandle handle_a, NodeHandle handle_b, bool* are_same_out)
 {
-    if (handle_a == NULL || handle_a->set == NULL || handle_b == NULL || handle_b->set == NULL || are_same_out == NULL) {
+    if (handle_a == NULL || handle_a->set == NULL || handle_b == NULL ||
+        handle_b->set == NULL || are_same_out == NULL) {
         return false;
     }
     *are_same_out = (handle_a->set == handle_b->set);
@@ -170,8 +171,8 @@ bool l_are_same(LDisjointSet* ds, int key_a, int key_b, bool* are_same_out)
     if (ds == NULL || are_same_out == NULL) {
         return false;
     }
-    Node* node_a = find_node(ds, key_a);
-    Node* node_b = find_node(ds, key_b);
+    Node* node_a = search(ds, key_a);
+    Node* node_b = search(ds, key_b);
 
     return l_are_same_handles(node_a, node_b, are_same_out);
 }
@@ -180,7 +181,7 @@ void l_print_set(LDisjointSet* ds, int key)
     if (ds == NULL) {
         return;
     }
-    Node* node = find_node(ds, key);
+    Node* node = search(ds, key);
     if (node == NULL || node->set == NULL) {
         return;
     }

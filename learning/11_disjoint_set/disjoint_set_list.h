@@ -8,7 +8,7 @@ typedef int LElement;
 typedef struct ListNode* NodeHandle;
 typedef struct DisjointSetList LDisjointSet;
 
-LDisjointSet* l_create(size_t set_count);
+LDisjointSet* l_create(size_t capacity);
 bool l_make_set(LDisjointSet* sets, LElement element);
 bool l_find_handle(NodeHandle handle, NodeHandle* root_handle_out, LElement* root_element_out);
 bool l_find(LDisjointSet* sets, int key, NodeHandle* root_handle_out, LElement* root_element_out);

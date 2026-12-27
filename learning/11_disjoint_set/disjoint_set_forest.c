@@ -3,123 +3,174 @@
 #include <stdlib.h>
 
 struct DisjointSetForest {
+    FElement* elements;
     size_t* parents;
     size_t* ranks;
-    size_t set_count;
+    size_t element_count;
+    size_t capacity;
 };
 
-FDisjointSets* f_create(size_t set_count)
+FDisjointSets* f_create(size_t capacity)
 {
-    if (set_count == 0) {
+    if (capacity == 0) {
         return NULL;
     }
-    FDisjointSets* sets = malloc(sizeof(*sets));
-    if (sets == NULL) {
+    FDisjointSets* ds = calloc(1, sizeof(*ds));
+    if (ds == NULL) {
         return NULL;
     }
-    sets->parents = malloc(set_count * sizeof(*sets->parents));
-    if (sets->parents == NULL) {
-        free(sets);
+    ds->elements = malloc(capacity * sizeof(*ds->elements));
+    ds->parents = malloc(capacity * sizeof(*ds->parents));
+    ds->ranks = calloc(capacity, sizeof(*ds->ranks));
+    if (ds->elements == NULL || ds->parents == NULL || ds->ranks == NULL) {
+        free(ds->elements);
+        free(ds->parents);
+        free(ds->ranks);
+        free(ds);
         return NULL;
     }
-    for (size_t i = 0; i < set_count; i++) {
-        sets->parents[i] = SIZE_MAX;
-    }
-    sets->ranks = calloc(set_count, sizeof(*sets->ranks));
-    if (sets->ranks == NULL) {
-        free(sets->parents);
-        free(sets);
-        return NULL;
-    }
-    sets->set_count = set_count;
+    ds->capacity = capacity;
 
-    return sets;
+    return ds;
 }
-bool f_make_set(FDisjointSets* sets, size_t data)
+static bool search(FDisjointSets* ds, int key, size_t* index_out)
 {
-    if (sets == NULL || data >= sets->set_count) {
+    if (ds == NULL) {
         return false;
     }
-    if (sets->parents[data] != SIZE_MAX) {
+    for (size_t index = 0; index < ds->element_count; index++) {
+        if (ds->elements[index] == key) {
+            if (index_out != NULL) {
+                *index_out = index;
+            }
+            return true;
+        }
+    }
+    return false;
+}
+bool f_make_set(FDisjointSets* ds, FElement element)
+{
+    if (ds == NULL || ds->element_count >= ds->capacity) {
         return false;
     }
-    sets->parents[data] = data;
-    sets->ranks[data] = 0;
+    if (search(ds, element, NULL)) {
+        return false;
+    }
+    size_t index = ds->element_count;
+    ds->elements[index] = element;
+    ds->parents[index] = index;
+    ds->ranks[index] = 0;
+    ds->element_count++;
 
     return true;
 }
-bool f_find(FDisjointSets* sets, size_t data, size_t* repr_out)
+bool f_find_at(FDisjointSets* ds, size_t index, size_t* root_index_out, int* root_element_out)
 {
-    if (sets == NULL || data >= sets->set_count || repr_out == NULL) {
+    if (ds == NULL || index >= ds->element_count || root_index_out == NULL) {
         return false;
     }
-    if (sets->parents[data] == SIZE_MAX) {
-        return false;
+    size_t root_index = index;
+
+    while (ds->parents[root_index] != root_index) {
+        root_index = ds->parents[root_index];
     }
-    size_t current = data;
+    *root_index_out = root_index;
 
-    while (sets->parents[current] != current) {
-        current = sets->parents[current];
-    }
-    *repr_out = current;
+    size_t current = index;
 
-    current = data;
-
-    while (sets->parents[current] != current) {
-        size_t parent = sets->parents[current];
-        sets->parents[current] = *repr_out;
+    while (ds->parents[current] != current) {
+        size_t parent = ds->parents[current];
+        ds->parents[current] = *root_index_out;
         current = parent;
     }
-    return true;
-}
-bool f_union(FDisjointSets* sets, size_t element_a, size_t element_b)
-{
-    if (sets == NULL || element_a >= sets->set_count || element_b >= sets->set_count) {
-        return false;
-    }
-    size_t root_1;
-    size_t root_2;
-    if (!f_find(sets, element_a, &root_1) || !f_find(sets, element_b, &root_2)) {
-        return false;
-    }
-    if (root_1 == root_2) {
-        return false;
-    }
-    if (sets->ranks[root_1] < sets->ranks[root_2]) {
-        size_t temp = root_1;
-        root_1 = root_2;
-        root_2 = temp;
-    }
-    sets->parents[root_2] = root_1;
-
-    if (sets->ranks[root_1] == sets->ranks[root_2]) {
-        sets->ranks[root_1]++;
+    if (root_element_out != NULL) {
+        *root_element_out = ds->elements[root_index];
     }
     return true;
 }
-bool f_are_same(FDisjointSets* sets, size_t element_a, size_t element_b, bool* same_out)
+bool f_find(FDisjointSets* ds, int key, size_t* root_index_out, int* root_element_out)
 {
-    if (sets == NULL || element_a >= sets->set_count ||
-        element_b >= sets->set_count || same_out == NULL) {
+    if (ds == NULL) {
         return false;
     }
-    size_t root_1;
-    size_t root_2;
+    size_t index;
+    if (search(ds, key, &index) == false) {
+        return false;
+    }
+    return f_find_at(ds, index, root_index_out, root_element_out);
+}
+bool f_union_indices(FDisjointSets* ds, size_t index_a, size_t index_b)
+{
+    if (ds == NULL || index_a >= ds->element_count ||
+        index_b >= ds->element_count) {
+        return false;
+    }
+    size_t root_index_a, root_index_b;
+    if (!f_find_at(ds, index_a, &root_index_a, NULL) ||
+        !f_find_at(ds, index_b, &root_index_b, NULL)) {
+        return false;
+    }
+    if (root_index_a == root_index_b) {
+        return true;
+    }
+    if (ds->ranks[root_index_a] < ds->ranks[root_index_b]) {
+        size_t temp = root_index_a;
+        root_index_a = root_index_b;
+        root_index_b = temp;
+    }
+    ds->parents[root_index_b] = root_index_a;
 
-    if (!f_find(sets, element_a, &root_1) ||
-        !f_find(sets, element_b, &root_2)) {
+    if (ds->ranks[root_index_a] == ds->ranks[root_index_b]) {
+        ds->ranks[root_index_a]++;
+    }
+    return true;
+}
+bool f_union(FDisjointSets* ds, int key_a, int key_b)
+{
+    if (ds == NULL) {
         return false;
     }
-    *same_out = (root_1 == root_2);
+    size_t index_a, index_b;
+    if (search(ds, key_a, &index_a) == false ||
+        search(ds, key_b, &index_b) == false) {
+        return false;
+    }
+    return f_union_indices(ds, index_a, index_b);
+}
+bool f_are_same_indices(FDisjointSets* ds, size_t index_a, size_t index_b, bool* are_same_out)
+{
+    if (ds == NULL || index_a >= ds->element_count ||
+        index_b >= ds->element_count || are_same_out == NULL) {
+        return false;
+    }
+    size_t root_index_a, root_index_b;
+    if (!f_find_at(ds, index_a, &root_index_a, NULL) ||
+        !f_find_at(ds, index_b, &root_index_b, NULL)) {
+        return false;
+    }
+    *are_same_out = (root_index_a == root_index_b);
 
     return true;
 }
-void f_destroy(FDisjointSets* sets)
+bool f_are_same(FDisjointSets* ds, int key_a, int key_b, bool* are_same_out)
 {
-    if (sets == NULL) {
+    if (ds == NULL || are_same_out == NULL) {
+        return false;
+    }
+    size_t index_a;
+    size_t index_b;
+    if (!search(ds, key_a, &index_a) || !search(ds, key_b, &index_b)) {
+        return false;
+    }
+    return f_are_same_indices(ds, index_a, index_b, are_same_out);
+}
+void f_destroy(FDisjointSets* ds)
+{
+    if (ds == NULL) {
         return;
     }
-    free(sets->parents);
-    free(sets->ranks);
-    free(sets);
+    free(ds->elements);
+    free(ds->parents);
+    free(ds->ranks);
+    free(ds);
 }
