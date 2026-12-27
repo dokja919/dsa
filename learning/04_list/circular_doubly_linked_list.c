@@ -55,13 +55,9 @@ void cdl_destroy(CDLList* list)
     free(list->sentinel);
     free(list);
 }
-static bool node_valid(CDLList* list, CDLIter iter)
-{
-    return list != NULL && iter != NULL && iter != list->sentinel;
-}
 bool cdl_insert_before(CDLList* list, CDLIter next, CDLItem data)
 {
-    if (node_valid(list, next) == false) {
+    if (list == NULL || next == NULL || next == list->sentinel) {
         return false;
     }
     CDLNode* new_node = node_create(data);
@@ -78,7 +74,7 @@ bool cdl_insert_before(CDLList* list, CDLIter next, CDLItem data)
 }
 bool cdl_delete_iter(CDLList* list, CDLIter target, CDLItem* data_out)
 {
-    if (node_valid(list, target) == false) {
+    if (list == NULL || target == NULL || target == list->sentinel) {
         return false;
     }
     if (data_out != NULL) {
