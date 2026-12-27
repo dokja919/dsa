@@ -1,152 +1,117 @@
 #include "disjoint_set_forest.h"
+#include "disjoint_set_list.h"
 #include <stdio.h>
 
-void f_test(void)
+void l_test(void)
 {
-    FDisjointSets* sets = f_create(10);
+    Element elements[] = { 10, 20, 30, 40 };
+    size_t count = sizeof(elements) / sizeof(elements[0]);
+    LDisjointSet* sets = l_create(count);
     if (sets == NULL) {
         return;
     }
-    if (!f_make_set(sets, 0) || !f_make_set(sets, 1) || !f_make_set(sets, 2) || !f_make_set(sets, 3)) {
+    for (size_t i = 0; i < count; i++) {
+        if (!l_make_set(sets, elements[i])) {
+            l_destroy(sets);
+            return;
+        }
+    }
+    printf("[Initial sets]\n");
+    for (size_t i = 0; i < count; i++) {
+        l_print_set(sets, elements[i]);
+    }
+    NodeHandle handle_a, handle_b;
+    Element root_element;
+    bool are_same;
+
+    printf("\n[FIND(10)]\n");
+    if (!l_find(sets, 10, &handle_a, &root_element)) {
+        l_destroy(sets);
+        return;
+    }
+    printf("Root: %d\n", root_element);
+
+    printf("\n[FIND(30)]\n");
+    if (!l_find(sets, 30, &handle_b, &root_element)) {
+        l_destroy(sets);
+        return;
+    }
+    printf("Root: %d\n", root_element);
+
+    printf("\n[UNION(10, 20)]\n");
+    if (!l_union(sets, 10, 20)) {
+        l_destroy(sets);
+        return;
+    }
+    l_print_set(sets, 20);
+
+    printf("\n[UNION_HANDLES(10, 30)]\n");
+    if (!l_union_handles(sets, handle_a, handle_b)) {
+        l_destroy(sets);
+        return;
+    }
+    l_print_set(sets, 30);
+
+    printf("\n[ARE_SAME(10, 40)]\n");
+    if (!l_are_same(sets, 10, 40, &are_same)) {
+        l_destroy(sets);
+        return;
+    }
+    printf("%s\n", are_same ? "Same set" : "Different sets");
+
+    printf("\n[ARE_SAME_HANDLES(10, 30)]\n");
+    if (!l_are_same_handles(handle_a, handle_b, &are_same)) {
+        l_destroy(sets);
+        return;
+    }
+    printf("%s\n", are_same ? "Same set" : "Different sets");
+
+    l_destroy(sets);
+}
+void f_test(void)
+{
+    Element elements[] = { 10, 20, 30, 40 };
+    size_t count = sizeof(elements) / sizeof(elements[0]);
+    FDisjointSets* sets = f_create(count);
+    if (sets == NULL) {
+        return;
+    }
+    if (!f_make_set(sets, 10) || !f_make_set(sets, 20) ||
+        !f_make_set(sets, 30) || !f_make_set(sets, 40)) {
         return;
     }
     bool same;
-    if (f_are_same(sets, 0, 1, &same)) {
+    if (f_are_same(sets, 10, 20, &same)) {
         printf("Same: %d\n", same);
     } else {
         printf("Operation failed\n");
     }
 
-    f_union(sets, 0, 2);
-    if (f_are_same(sets, 0, 2, &same)) {
+    f_union(sets, 10, 30);
+    if (f_are_same(sets, 10, 30, &same)) {
         printf("Same: %d\n", same);
     } else {
         printf("Operation failed\n");
     }
 
-    f_union(sets, 2, 3);
-    if (f_are_same(sets, 2, 3, &same)) {
+    f_union(sets, 30, 40);
+    if (f_are_same(sets, 30, 40, &same)) {
         printf("Same: %d\n", same);
     } else {
         printf("Operation failed\n");
     }
     f_destroy(sets);
 }
-void ll_test(void)
-{
-    // DisjointSet dsu = { 0 };
-
-    // if (!ll_make_set(&dsu, 7)) {
-    //     printf("초기화 실패\n");
-    //     return 1;
-    // }
-
-    // ll_union(&dsu, 0, 1);
-    // ll_union(&dsu, 2, 3);
-    // ll_union(&dsu, 1, 2);
-    // ll_union(&dsu, 5, 6);
-
-    // printf("현재 집합:\n");
-    // print_sets(&dsu);
-
-    // printf("\nFIND-SET(3): %d\n", ll_find(&dsu, 3));
-    // printf("FIND-SET(6): %d\n", ll_find(&dsu, 6));
-
-    // printf("\nUNION(0, 3): %d\n", ll_union(&dsu, 0, 3));
-
-    // destroy_set(&dsu);
-}
-// int main(void) {
-//	DisjointSet ds = { 0 };
-//
-//	int values[] = { 10, 20, 30, 40, 50, 60 };
-//	int n = (int)(sizeof(values) / sizeof(values[0]));
-//
-//	for (int i = 0; i < n; i++) {
-//		makeSet(&ds, values[i]);
-//	}
-//
-//	// Set 1: 10 -> 20 -> 30
-//	unionSets(&ds, 10, 20);
-//	unionSets(&ds, 10, 30);
-//
-//	// Set 2: 40 -> 50 -> 60
-//	unionSets(&ds, 40, 50);
-//	unionSets(&ds, 40, 60);
-//
-//	printf("Set 1: ");
-//	printSet(&ds, 10);
-//
-//	printf("Set 2: ");
-//	printSet(&ds, 40);
-//
-//	printf("FIND-SET(30): %d\n", findSet(&ds, 30));
-//
-//	unionSets(&ds, 10, 40);
-//
-//	printf("After UNION(10, 40): ");
-//	printSet(&ds, 10);
-//
-//	printf("FIND-SET(60): %d\n", findSet(&ds, 60));
-//
-//	destroyDisjointSet(&ds);
-//
-//	return 0;
-//}
-
-// int main(void)
-//{
-//	DisjointSetCollection collection;
-//	DisjointSetNode *nodes[6];
-//	size_t i;
-//
-//	disjoint_set_collection_init(&collection);
-//
-//	/* Create six singleton sets: {1}, {2}, ..., {6}. */
-//	for (i = 0; i < 6; i++) {
-//		nodes[i] = make_set(&collection, (int)i + 1);
-//		if (nodes[i] == NULL) {
-//			fprintf(stderr, "메모리 할당 실패\n");
-//			disjoint_set_collection_destroy(&collection);
-//			return EXIT_FAILURE;
-//		}
-//	}
-//
-//	printf("[초기 상태]\n");
-//	print_all_sets(&collection);
-//	print_all_nodes(&collection);
-//
-//	/* Merge {1} with {2}, {3} with {4}, then merge the two results. */
-//	union_sets(&collection, nodes[0], nodes[1]);
-//	union_sets(&collection, nodes[2], nodes[3]);
-//	union_sets(&collection, nodes[1], nodes[2]);
-//
-//	printf("\n[Union 이후]\n");
-//	print_all_sets(&collection);
-//	print_all_nodes(&collection);
-//
-//	printf("\n1과 4는 같은 집합인가? %s\n",
-//		same_set(nodes[0], nodes[3]) ? "예" : "아니오");
-//	printf("1과 5는 같은 집합인가? %s\n",
-//		same_set(nodes[0], nodes[4]) ? "예" : "아니오");
-//
-//	printf("\n[노드 3이 속한 집합]\n");
-//	print_set(nodes[2]);
-//
-//	disjoint_set_collection_destroy(&collection);
-//	return EXIT_SUCCESS;
-// }
-
 int main(void)
 {
     size_t set_number = 0;
 
     switch (set_number) {
     case 0:
-        f_test();
+        l_test();
         break;
     case 1:
-        ll_test();
+        f_test();
         break;
     }
     return 0;
