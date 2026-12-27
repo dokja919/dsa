@@ -101,7 +101,7 @@ void cdl_test(void)
         return;
     }
     CDLItem data;
-    CDLIter iter = NULL;
+    CDLNodeHandle iter = NULL;
 
     for (int i = 1; i <= 5; i++) {
         cdl_insert_at(list, cdl_size(list), i * 10);
@@ -122,7 +122,7 @@ void cdl_test(void)
 
     if (cdl_search(list, 20, &iter, &data)) {
         printf("Found: %d\n", data);
-        cdl_insert_before(list, iter, 15);
+        cdl_insert_before_node(list, iter, 15);
         cdl_set(iter, 21);
     }
     cdl_print(list);
